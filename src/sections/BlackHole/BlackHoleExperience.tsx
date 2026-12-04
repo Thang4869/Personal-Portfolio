@@ -17,7 +17,7 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
 
     let renderer: THREE.WebGLRenderer
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+      renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: false })
     } catch {
       if (fallback.current) fallback.current.hidden = false
       return
@@ -36,7 +36,13 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
     })
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material)
     scene.add(plane)
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.25 : 1.75))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.0 : 1.35))
+    renderer.debug.checkShaderErrors = true
+    renderer.debug.onShaderError = (gl, program) => {
+      const message = gl.getProgramInfoLog(program) || 'Unknown GLSL compilation error'
+      console.error('[BlackHole] Shader compilation failed:', message)
+      if (fallback.current) fallback.current.hidden = false
+    }
     renderer.setClearColor(0x02060b, 1)
     host.appendChild(renderer.domElement)
 
@@ -70,6 +76,17 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
         )
       }
     }
+
+    const onContextLost = (event: Event) => {
+      event.preventDefault()
+      if (fallback.current) fallback.current.hidden = false
+    }
+    const onContextRestored = () => {
+      if (fallback.current) fallback.current.hidden = true
+      resize()
+    }
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost)
+    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored)
 
     host.addEventListener('pointerdown', onPointerDown)
     host.addEventListener('pointerup', onPointerUp)
@@ -124,6 +141,8 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
       document.removeEventListener('visibilitychange', onVisibilityChange)
       resizeObserver?.disconnect()
       if (!resizeObserver) window.removeEventListener('resize', resize)
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost)
+      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored)
       host.removeEventListener('pointerdown', onPointerDown)
       host.removeEventListener('pointerup', onPointerUp)
       host.removeEventListener('pointercancel', onPointerUp)
