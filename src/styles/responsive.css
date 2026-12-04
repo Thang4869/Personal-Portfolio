@@ -1,4 +1,4 @@
-@media(min-width:1500px){.hero-main{padding-top:82px;padding-bottom:92px}}
+﻿@media(min-width:1500px){.hero-main{padding-top:82px;padding-bottom:92px}}
 @media(max-width:1100px){.site-header{flex-wrap:wrap;padding:18px 0}.header-controls{gap:11px}.desktop-nav{gap:17px}.desktop-nav a,.theme-toggle,.utility-toggle{font-size:9px}}
 @media(max-width:900px){:root{--page-gutter:5vw}.site-header{gap:15px}.hero-main{grid-template-columns:minmax(0,1fr) 240px;gap:4%}h1{font-size:clamp(48px,7.1vw,72px)}.hero-aside{max-width:240px}.aside-orbit{width:220px}.intro-strip{grid-template-columns:1fr auto;gap:20px}.strip-copy{grid-column:1;grid-row:2}.strip-symbol{grid-column:2;grid-row:1/span 2}}
 @media(max-width:760px){.site-header{align-items:center}.desktop-nav{order:3;width:100%;justify-content:space-between;padding-top:12px;border-top:1px solid var(--color-line)}.header-controls{margin-left:auto}.motion-toggle{display:none}}
@@ -9,7 +9,7 @@
 @media(max-width:760px){
  .quick-nav{bottom:max(12px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 20px);gap:0;padding:5px}
  .quick-nav a{min-width:38px;min-height:38px;padding:0 9px}
- .quick-nav-label{display:none}
+ .quick-nav-label{display:inline;max-width:0;opacity:0;transform:translateX(-4px)}
  .quick-nav a[aria-current="location"] .quick-nav-label{display:inline;max-width:82px;overflow:hidden;text-overflow:ellipsis}
  .quick-nav-top{width:36px;min-height:36px}
 }
@@ -45,10 +45,11 @@ html{scroll-padding-top:112px}
   :where(#home,#about,#work,#skills,#credentials,#contact){scroll-margin-top:142px}
   .quick-nav{bottom:max(14px,env(safe-area-inset-bottom));max-width:calc(100vw - 20px);gap:2px;padding:5px}
   .quick-nav a{min-width:36px;min-height:38px;padding:0 8px}
-  .quick-nav-label{display:none}
-  .quick-nav a[aria-current="location"] .quick-nav-label{display:inline;max-width:88px;overflow:hidden;text-overflow:ellipsis}
+  .quick-nav-label{display:inline;max-width:0;opacity:0;transform:translateX(-4px)}
+  .quick-nav a[aria-current="location"] .quick-nav-label{display:inline;max-width:88px;opacity:1;transform:translateX(0);overflow:hidden;text-overflow:ellipsis}
   .quick-nav-top{width:36px;min-height:36px}
   .site-footer{padding-bottom:100px}
 }
 @media(max-width:380px){.quick-nav{max-width:calc(100vw - 12px)}.quick-nav a{min-width:32px;padding:0 6px}}
 @media(prefers-reduced-motion:reduce){.quick-nav,.quick-nav a,.quick-nav-top,.desktop-nav a::after,.reading-progress span{transition:none!important}}
+
