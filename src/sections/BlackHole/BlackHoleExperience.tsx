@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+﻿import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import vertexShader from './shaders/black-hole.vert.glsl?raw'
 import fragmentShader from './shaders/black-hole.frag.glsl?raw'
@@ -41,10 +41,13 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
 
     const pointer = new THREE.Vector2()
     const targetPointer = new THREE.Vector2()
-    let dragging = false
+    const velocity = new THREE.Vector2()
     const lastPointer = new THREE.Vector2()
+    let dragging = false
+    let previousFrame = 0
     const onPointerDown = (event: PointerEvent) => {
       dragging = true
+      velocity.set(0, 0)
       lastPointer.set(event.clientX, event.clientY)
       host.setPointerCapture?.(event.pointerId)
     }
@@ -52,8 +55,11 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
     const onPointerMove = (event: PointerEvent) => {
       const bounds = host.getBoundingClientRect()
       if (dragging) {
-        targetPointer.x = THREE.MathUtils.clamp(targetPointer.x + (event.clientX - lastPointer.x) / bounds.width * 1.8, -1, 1)
-        targetPointer.y = THREE.MathUtils.clamp(targetPointer.y - (event.clientY - lastPointer.y) / bounds.height * 1.2, -1, 1)
+        const dx = (event.clientX - lastPointer.x) / Math.max(1, bounds.width) * 1.8
+        const dy = -(event.clientY - lastPointer.y) / Math.max(1, bounds.height) * 1.2
+        targetPointer.x = THREE.MathUtils.clamp(targetPointer.x + dx, -1, 1)
+        targetPointer.y = THREE.MathUtils.clamp(targetPointer.y + dy, -1, 1)
+        velocity.set(dx * 0.42, dy * 0.42)
         lastPointer.set(event.clientX, event.clientY)
       } else {
         targetPointer.set(
@@ -65,6 +71,7 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
     host.addEventListener('pointerdown', onPointerDown)
     host.addEventListener('pointerup', onPointerUp)
     host.addEventListener('pointercancel', onPointerUp)
+    host.addEventListener('lostpointercapture', onPointerUp)
     host.addEventListener('pointermove', onPointerMove)
 
     const resize = () => {
@@ -84,15 +91,22 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
     let startTime = 0
     const render = (timestamp: number) => {
       if (!startTime) startTime = timestamp
+      const delta = previousFrame ? Math.min((timestamp - previousFrame) / 1000, 0.05) : 1 / 60
+      previousFrame = timestamp
       material.uniforms.uTime.value = (timestamp - startTime) * 0.001
-      pointer.lerp(targetPointer, 0.035)
+      if (!dragging) {
+        targetPointer.add(velocity.clone().multiplyScalar(Math.min(delta * 60, 2)))
+        targetPointer.clamp(new THREE.Vector2(-1, -1), new THREE.Vector2(1, 1))
+        velocity.multiplyScalar(Math.pow(0.035, delta))
+      }
+      pointer.lerp(targetPointer, 1 - Math.exp(-delta * 4.2))
       material.uniforms.uPointer.value.copy(pointer)
       renderer.render(scene, camera)
       if (animate && !document.hidden) animationId = requestAnimationFrame(render)
     }
     const onVisibilityChange = () => {
       if (document.hidden) cancelAnimationFrame(animationId)
-      else if (animate) animationId = requestAnimationFrame(render)
+      else if (animate) { previousFrame = 0; animationId = requestAnimationFrame(render) }
     }
     document.addEventListener('visibilitychange', onVisibilityChange)
     if (animate) animationId = requestAnimationFrame(render)
@@ -106,6 +120,7 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
       host.removeEventListener('pointerdown', onPointerDown)
       host.removeEventListener('pointerup', onPointerUp)
       host.removeEventListener('pointercancel', onPointerUp)
+      host.removeEventListener('lostpointercapture', onPointerUp)
       host.removeEventListener('pointermove', onPointerMove)
       plane.geometry.dispose()
       material.dispose()
