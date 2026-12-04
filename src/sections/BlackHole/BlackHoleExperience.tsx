@@ -17,7 +17,7 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
 
     let renderer: THREE.WebGLRenderer
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: false })
+      renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false })
     } catch {
       if (fallback.current) fallback.current.hidden = false
       return
@@ -29,125 +29,152 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
       uniforms: {
         uResolution: { value: new THREE.Vector2(1, 1) },
         uTime: { value: 0 },
-        uPointer: { value: new THREE.Vector2(0, 0) },
+        uCameraPosition: { value: new THREE.Vector3(0, 0, 6.2) },
+        uCameraRight: { value: new THREE.Vector3(1, 0, 0) },
+        uCameraUp: { value: new THREE.Vector3(0, 1, 0) },
+        uCameraForward: { value: new THREE.Vector3(0, 0, -1) },
+        uTanHalfFov: { value: Math.tan(THREE.MathUtils.degToRad(43) * 0.5) },
       },
       vertexShader,
       fragmentShader,
+      depthWrite: false,
+      depthTest: false,
     })
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material)
     scene.add(plane)
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.0 : 1.35))
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1 : 1.25))
     renderer.debug.checkShaderErrors = true
     renderer.debug.onShaderError = (gl, program) => {
       const message = gl.getProgramInfoLog(program) || 'Unknown GLSL compilation error'
       console.error('[BlackHole] Shader compilation failed:', message)
       if (fallback.current) fallback.current.hidden = false
     }
-    renderer.setClearColor(0x02060b, 1)
+    renderer.setClearColor(0x02030a, 1)
     host.appendChild(renderer.domElement)
 
-    const pointer = new THREE.Vector2()
-    const targetPointer = new THREE.Vector2()
-    const velocity = new THREE.Vector2()
+    const orbit = { yaw: 0.28, pitch: 0.2, radius: 6.2 }
+    const target = { ...orbit }
     const lastPointer = new THREE.Vector2()
+    const cameraPosition = new THREE.Vector3()
+    const forward = new THREE.Vector3()
+    const right = new THREE.Vector3()
+    const up = new THREE.Vector3()
+    const worldUp = new THREE.Vector3(0, 1, 0)
+    const damping = 0.12
     let dragging = false
+    let activePointer = -1
     let previousFrame = 0
+    let elapsed = 0
+    let animationId = 0
+    let needsRender = true
+
+    const updateCamera = () => {
+      const cosPitch = Math.cos(orbit.pitch)
+      cameraPosition.set(
+        orbit.radius * cosPitch * Math.sin(orbit.yaw),
+        orbit.radius * Math.sin(orbit.pitch),
+        orbit.radius * cosPitch * Math.cos(orbit.yaw),
+      )
+      forward.copy(cameraPosition).negate().normalize()
+      right.crossVectors(forward, worldUp).normalize()
+      up.crossVectors(right, forward).normalize()
+      material.uniforms.uCameraPosition.value.copy(cameraPosition)
+      material.uniforms.uCameraRight.value.copy(right)
+      material.uniforms.uCameraUp.value.copy(up)
+      material.uniforms.uCameraForward.value.copy(forward)
+    }
 
     const onPointerDown = (event: PointerEvent) => {
+      if (event.button !== 0 && event.pointerType === 'mouse') return
       dragging = true
-      velocity.set(0, 0)
+      activePointer = event.pointerId
       lastPointer.set(event.clientX, event.clientY)
-      host.setPointerCapture?.(event.pointerId)
-    }
-    const onPointerUp = () => { dragging = false }
-    const onPointerMove = (event: PointerEvent) => {
-      const bounds = host.getBoundingClientRect()
-      if (dragging) {
-        const dx = (event.clientX - lastPointer.x) / Math.max(1, bounds.width) * 1.8
-        const dy = -(event.clientY - lastPointer.y) / Math.max(1, bounds.height) * 1.2
-        targetPointer.x = THREE.MathUtils.clamp(targetPointer.x + dx, -1, 1)
-        targetPointer.y = THREE.MathUtils.clamp(targetPointer.y + dy, -1, 1)
-        velocity.set(dx * 0.42, dy * 0.42)
-        lastPointer.set(event.clientX, event.clientY)
-      } else {
-        targetPointer.set(
-          THREE.MathUtils.clamp(((event.clientX - bounds.left) / bounds.width - 0.5) * 2, -1, 1),
-          THREE.MathUtils.clamp(((event.clientY - bounds.top) / bounds.height - 0.5) * 2, -1, 1),
-        )
-      }
-    }
-
-    const onContextLost = (event: Event) => {
+      host.classList.add('is-orbiting')
+      host.setPointerCapture(event.pointerId)
       event.preventDefault()
-      if (fallback.current) fallback.current.hidden = false
     }
-    const onContextRestored = () => {
-      if (fallback.current) fallback.current.hidden = true
-      resize()
+    const onPointerMove = (event: PointerEvent) => {
+      if (!dragging || event.pointerId !== activePointer) return
+      const bounds = host.getBoundingClientRect()
+      const dx = (event.clientX - lastPointer.x) / Math.max(bounds.width, 1)
+      const dy = (event.clientY - lastPointer.y) / Math.max(bounds.height, 1)
+      target.yaw -= dx * Math.PI * 2.1
+      target.pitch = THREE.MathUtils.clamp(target.pitch + dy * Math.PI * 1.7, -Math.PI * 0.495, Math.PI * 0.495)
+      lastPointer.set(event.clientX, event.clientY)
+      needsRender = true
+      event.preventDefault()
     }
-    renderer.domElement.addEventListener('webglcontextlost', onContextLost)
-    renderer.domElement.addEventListener('webglcontextrestored', onContextRestored)
+    const endDrag = (event?: PointerEvent) => {
+      if (event && event.pointerId !== activePointer) return
+      dragging = false
+      activePointer = -1
+      host.classList.remove('is-orbiting')
+    }
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault()
+      target.radius = THREE.MathUtils.clamp(target.radius + event.deltaY * 0.0045, 3.35, 12.5)
+      needsRender = true
+    }
+    const onContextMenu = (event: Event) => event.preventDefault()
 
     host.addEventListener('pointerdown', onPointerDown)
-    host.addEventListener('pointerup', onPointerUp)
-    host.addEventListener('pointercancel', onPointerUp)
-    host.addEventListener('lostpointercapture', onPointerUp)
     host.addEventListener('pointermove', onPointerMove)
+    host.addEventListener('pointerup', endDrag)
+    host.addEventListener('pointercancel', endDrag)
+    host.addEventListener('lostpointercapture', endDrag)
+    host.addEventListener('wheel', onWheel, { passive: false })
+    host.addEventListener('contextmenu', onContextMenu)
 
     const resize = () => {
       const width = Math.max(1, host.clientWidth)
       const height = Math.max(1, host.clientHeight)
       renderer.setSize(width, height, false)
       material.uniforms.uResolution.value.set(width * renderer.getPixelRatio(), height * renderer.getPixelRatio())
-      renderer.render(scene, camera)
+      needsRender = true
     }
     const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(resize) : null
     resizeObserver?.observe(host)
     if (!resizeObserver) window.addEventListener('resize', resize)
     resize()
+    updateCamera()
 
-    const animate = motionEnabled && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    let animationId = 0
-    let startTime = 0
     const render = (timestamp: number) => {
-      if (!startTime) startTime = timestamp
       const delta = previousFrame ? Math.min((timestamp - previousFrame) / 1000, 0.05) : 1 / 60
       previousFrame = timestamp
-      material.uniforms.uTime.value = (timestamp - startTime) * 0.001
-      if (!dragging) {
-        targetPointer.add(velocity.clone().multiplyScalar(Math.min(delta * 60, 2)))
-        targetPointer.clamp(new THREE.Vector2(-1, -1), new THREE.Vector2(1, 1))
-        velocity.multiplyScalar(Math.pow(0.22, delta))
+      const ease = 1 - Math.pow(1 - damping, delta * 60)
+      orbit.yaw += (target.yaw - orbit.yaw) * ease
+      orbit.pitch += (target.pitch - orbit.pitch) * ease
+      orbit.radius += (target.radius - orbit.radius) * ease
+      const cameraChanged = Math.abs(target.yaw - orbit.yaw) + Math.abs(target.pitch - orbit.pitch) + Math.abs(target.radius - orbit.radius) > 0.0001
+      if (cameraChanged) updateCamera()
+      if (motionEnabled && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) elapsed += delta
+      material.uniforms.uTime.value = elapsed
+      if (needsRender || cameraChanged || (motionEnabled && !document.hidden)) {
+        renderer.render(scene, camera)
+        needsRender = false
       }
-      pointer.lerp(targetPointer, 1 - Math.exp(-delta * 5.8))
-      material.uniforms.uPointer.value.copy(pointer)
-      renderer.render(scene, camera)
-      if (animate && !document.hidden) animationId = requestAnimationFrame(render)
+      if (!document.hidden) animationId = requestAnimationFrame(render)
     }
-
     const onVisibilityChange = () => {
-      if (document.hidden) cancelAnimationFrame(animationId)
-      else if (animate) {
-        previousFrame = 0
-        animationId = requestAnimationFrame(render)
-      }
+      cancelAnimationFrame(animationId)
+      previousFrame = 0
+      if (!document.hidden) animationId = requestAnimationFrame(render)
     }
     document.addEventListener('visibilitychange', onVisibilityChange)
-    if (animate) animationId = requestAnimationFrame(render)
-    else renderer.render(scene, camera)
+    animationId = requestAnimationFrame(render)
 
     return () => {
       cancelAnimationFrame(animationId)
       document.removeEventListener('visibilitychange', onVisibilityChange)
       resizeObserver?.disconnect()
       if (!resizeObserver) window.removeEventListener('resize', resize)
-      renderer.domElement.removeEventListener('webglcontextlost', onContextLost)
-      renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored)
       host.removeEventListener('pointerdown', onPointerDown)
-      host.removeEventListener('pointerup', onPointerUp)
-      host.removeEventListener('pointercancel', onPointerUp)
-      host.removeEventListener('lostpointercapture', onPointerUp)
       host.removeEventListener('pointermove', onPointerMove)
+      host.removeEventListener('pointerup', endDrag)
+      host.removeEventListener('pointercancel', endDrag)
+      host.removeEventListener('lostpointercapture', endDrag)
+      host.removeEventListener('wheel', onWheel)
+      host.removeEventListener('contextmenu', onContextMenu)
       plane.geometry.dispose()
       material.dispose()
       renderer.dispose()
@@ -171,34 +198,34 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
       <div className="black-hole-panel">
         <div className="black-hole-topline">
           <span>PORTFOLIO / EXPERIMENT 001</span>
-          <button type="button" onClick={onClose} aria-label={vi ? 'Đóng trải nghiệm' : 'Close experience'}>
-            × <span>{vi ? 'ĐÓNG' : 'CLOSE'}</span>
+          <button type="button" onClick={onClose} aria-label={vi ? '??ng tr?i nghi?m' : 'Close experience'}>
+            ? <span>{vi ? '??NG' : 'CLOSE'}</span>
           </button>
         </div>
         <div className="black-hole-canvas" ref={canvasHost}>
           <p ref={fallback} className="black-hole-fallback" hidden>
             {vi
-              ? 'Trình duyệt không hỗ trợ WebGL. Hãy bật tăng tốc phần cứng để xem trải nghiệm 3D.'
+              ? 'Tr?nh duy?t kh?ng h? tr? WebGL. H?y b?t t?ng t?c ph?n c?ng ?? xem tr?i nghi?m 3D.'
               : 'WebGL is unavailable. Enable browser hardware acceleration to view this 3D experience.'}
           </p>
           <div className="black-hole-caption">
             <p className="eyebrow">EVENT HORIZON / GRAVITATIONAL LENSING</p>
-            <h2 id="black-hole-title">{vi ? 'Vượt qua chân trời sự kiện.' : 'Beyond the event horizon.'}</h2>
+            <h2 id="black-hole-title">{vi ? 'V??t qua ch?n tr?i s? ki?n.' : 'Beyond the event horizon.'}</h2>
             <p>
               {vi
-                ? 'Mô phỏng shader thời gian thực với thấu kính hấp dẫn, photon ring và đĩa bồi tụ nhiều loạn. Kéo chuột để thay đổi góc nhìn.'
-                : 'A real-time shader study of gravitational lensing, the photon ring, and a turbulent accretion disk. Drag to shift your perspective.'}
+                ? 'Quan s?t m? ph?ng 3D v?i qu? ??o camera t? do, ?nh s?ng b? b? cong v? ??a b?i t? plasma. K?o ?? xoay, cu?n ?? thu ph?ng.'
+                : 'Explore a 3D black-hole study with free orbit controls, curved light paths, and a turbulent plasma disk. Drag to orbit, scroll to zoom.'}
             </p>
-            <span>{motionEnabled ? 'GLSL SHADER · TIME FLOWING' : 'MOTION OFF · STATIC SHADER'}</span>
+            <span>{motionEnabled ? '3D RAY INTEGRATION ? TIME FLOWING' : '3D ORBIT ? MOTION PAUSED'}</span>
           </div>
-          <div className="black-hole-hint">{vi ? 'KÉO ĐỂ QUAN SÁT' : 'DRAG TO EXPLORE'} <span>↗</span></div>
+          <div className="black-hole-hint">{vi ? 'K?O ?? XOAY ? CU?N ?? ZOOM' : 'DRAG TO ORBIT ? SCROLL TO ZOOM'} <span>?</span></div>
         </div>
         <div className="black-hole-footer">
-          <span>THREE.JS / CUSTOM GLSL</span>
+          <span>THREE.JS / GRAVITATIONAL RAY STUDY</span>
           <span>
             {vi
-              ? 'MÔ PHỎNG HÌNH ẢNH · KHÔNG PHẢI MÔ HÌNH VẬT LÝ CHÍNH XÁC'
-              : 'VISUAL SIMULATION · NOT A PHYSICS-GRADE MODEL'}
+              ? 'M? PH?NG H?NH ?NH ? KH?NG PH?I M? H?NH V?T L? CH?NH X?C'
+              : 'VISUAL SIMULATION ? NOT A PHYSICS-GRADE MODEL'}
           </span>
         </div>
       </div>
