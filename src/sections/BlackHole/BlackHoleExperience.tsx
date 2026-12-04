@@ -112,7 +112,11 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
     }
     const onWheel = (event: WheelEvent) => {
       event.preventDefault()
-      target.radius = THREE.MathUtils.clamp(target.radius + event.deltaY * 0.0045, 3.35, 12.5)
+      const unit = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16
+        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? host.clientHeight : 1
+      const wheelDelta = THREE.MathUtils.clamp(event.deltaY * unit, -900, 900)
+      const zoomFactor = Math.exp(wheelDelta * 0.00115)
+      target.radius = THREE.MathUtils.clamp(target.radius * zoomFactor, 4.0, 11.5)
       needsRender = true
     }
     const onContextMenu = (event: Event) => event.preventDefault()

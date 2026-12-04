@@ -72,27 +72,32 @@ vec3 plasmaEmission(vec3 position, vec3 rayDirection, float time) {
   float angle = atan(position.y, position.x);
   float radial = smoothstep(DISK_INNER, DISK_INNER + 0.16, radius)
     * (1.0 - smoothstep(DISK_OUTER - 0.25, DISK_OUTER, radius));
-  float spiral = angle * 5.2 - log(max(radius, 0.001)) * 7.0 - time * 0.82;
-  vec2 turbulenceUv = vec2(angle * 5.0 + time * 0.11, radius * 8.5 - time * 0.42);
+  // Advect the plasma texture around the disk, rather than merely pulsing its brightness.
+  float orbitalAngle = angle - time * (1.18 / pow(max(radius, 0.9), 1.35));
+  float spiral = orbitalAngle * 5.2 - log(max(radius, 0.001)) * 7.0;
+  vec2 turbulenceUv = vec2(orbitalAngle * 5.0, radius * 8.5 - time * 0.18);
   float turbulence = fbm(turbulenceUv) * 0.58
     + fbm(turbulenceUv * 2.15 + vec2(7.2, -time * 0.18)) * 0.28
     + fbm(turbulenceUv * 4.1 + vec2(-time * 0.12, 3.4)) * 0.14;
-  float filamentWave = 0.5 + 0.5 * sin(spiral + turbulence * 8.5 + sin(angle * 3.0));
-  float filaments = smoothstep(0.16, 0.88, filamentWave);
+  float filamentWave = 0.5 + 0.5 * sin(spiral + turbulence * 9.5 + sin(orbitalAngle * 3.0));
+  float filaments = smoothstep(0.28, 0.78, filamentWave);
   float knots = pow(max(0.0, sin(spiral * 1.7 + turbulence * 6.0)), 7.0);
-  float density = radial * (0.18 + filaments * 0.62 + knots * 0.62) * (0.7 + turbulence * 0.55);
+  float density = radial * (0.24 + filaments * 0.78 + knots * 0.72) * (0.82 + turbulence * 0.62);
   vec3 tangent = normalize(vec3(-position.y, position.x, 0.0));
   float doppler = 1.0 + 0.68 * dot(tangent, -rayDirection);
   float temperature = smoothstep(0.25, 0.82, filaments * 0.68 + turbulence * 0.42);
-  vec3 plasma = mix(vec3(0.48, 0.008, 0.16), vec3(1.0, 0.16, 0.012), temperature);
-  plasma = mix(plasma, vec3(1.0, 0.78, 0.48), smoothstep(0.48, 0.82, filaments + knots * 0.3));
-  float whiteHot = smoothstep(0.78, 1.08, filaments * 0.72 + knots * 0.52);
-  plasma = mix(plasma, vec3(1.0, 0.97, 0.88), whiteHot * 0.78);
-  float purple = smoothstep(2.25, 3.18, radius) * (1.0 - smoothstep(3.0, 3.45, radius));
-  plasma = mix(plasma, vec3(0.82, 0.018, 0.62), purple * 0.88);
+  vec3 plasma = mix(vec3(0.62, 0.006, 0.24), vec3(1.0, 0.095, 0.004), temperature);
+  float hotFilament = smoothstep(0.48, 0.88, filaments + knots * 0.34);
+  plasma = mix(plasma, vec3(1.0, 0.42, 0.055), hotFilament * 0.78);
+  float whiteHot = smoothstep(0.82, 1.18, filaments * 0.7 + knots * 0.58);
+  plasma = mix(plasma, vec3(1.0, 0.94, 0.78), whiteHot * 0.62);
+  float purple = smoothstep(1.95, 2.75, radius) * (1.0 - smoothstep(2.85, 3.42, radius));
+  plasma = mix(plasma, vec3(0.92, 0.012, 0.72), purple * 0.94);
+  float magentaRim = smoothstep(2.72, 3.12, radius) * (1.0 - smoothstep(3.12, 3.42, radius));
+  plasma += vec3(0.24, 0.0, 0.18) * magentaRim;
   float innerHeat = exp(-pow((radius - 1.12) * 2.8, 2.0));
   plasma = mix(plasma, vec3(1.0, 0.95, 0.78), innerHeat * 0.42);
-  return plasma * density * doppler * 2.15;
+  return plasma * density * doppler * 3.15;
 }
 
 void main() {
@@ -130,7 +135,7 @@ void main() {
     float diskRadius = length(position.xy);
     if (slab > 0.025 && diskRadius > DISK_INNER && diskRadius < DISK_OUTER) {
       vec3 emission = plasmaEmission(position, direction, uTime);
-      float stepOpacity = clamp(slab * 0.12, 0.0, 0.25);
+      float stepOpacity = clamp(slab * 0.15, 0.0, 0.28);
       accumulated += emission * transmittance * stepOpacity;
       transmittance *= 1.0 - stepOpacity * 0.72;
       diskHit = true;
@@ -147,9 +152,11 @@ void main() {
 
   // A faint gravitationally scattered corona remains visible around the shadow.
   float corona = exp(-pow((closestRadius - EVENT_HORIZON * 1.7) * 2.8, 2.0));
-  color += vec3(0.42, 0.045, 0.19) * corona * (diskHit ? 0.34 : 0.62);
-  color *= vec3(1.08, 1.0, 1.06);
-  color = color / (1.0 + color * 0.12);
-  color = pow(max(color, vec3(0.0)), vec3(0.78));
+  color += vec3(0.58, 0.018, 0.3) * corona * (diskHit ? 0.42 : 0.72);
+  // Filmic compression preserves the saturated orange and magenta channels.
+  color = max(color, vec3(0.0));
+  color = color / (vec3(0.72) + color);
+  color = pow(color, vec3(0.72));
+  color = clamp(color * vec3(1.08, 0.94, 1.12), 0.0, 1.0);
   gl_FragColor = vec4(color, 1.0);
 }
