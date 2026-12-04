@@ -1,0 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root {
+ font-family:'DM Sans',sans-serif; color-scheme:dark;
+ --font-display:'Space Grotesk',sans-serif; --font-mono:'DM Mono',monospace;
+ --color-bg:#101210; --color-surface:#171a17; --color-surface-raised:#1d211d;
+ --color-text:#f0f0e9; --color-muted:#a0a69d; --color-subtle:#70786f;
+ --color-line:rgba(226,233,220,.14); --color-accent:#b7d4ad; --color-accent-ink:#162016;
+ --color-grid:rgba(214,230,207,.035); --page-gutter:clamp(24px,7.1vw,112px);
+ --content-width:1600px; --transition-theme:background-color .3s ease,color .3s ease,border-color .3s ease;
+}
+:root[data-theme='light'] {
+ color-scheme:light; --color-bg:#f5f5ef; --color-surface:#eceee7; --color-surface-raised:#e4e8df;
+ --color-text:#1c211c; --color-muted:#5f695f; --color-subtle:#7e887d; --color-line:rgba(28,37,27,.16);
+ --color-accent:#8eae83; --color-accent-ink:#142014; --color-grid:rgba(36,54,32,.045);
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;min-width:320px;background:var(--color-bg)}
+button,a{font:inherit} a{color:inherit} ::selection{color:var(--color-accent-ink);background:var(--color-accent)}
