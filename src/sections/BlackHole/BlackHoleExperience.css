@@ -1,0 +1,21 @@
+.black-hole-overlay{position:fixed;z-index:2000;inset:0;display:grid;place-items:center;padding:clamp(12px,3vw,36px);background:rgba(2,5,9,.84);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);animation:black-hole-fade-in .5s ease both;overscroll-behavior:contain}
+.black-hole-panel{position:relative;display:flex;flex-direction:column;width:min(1440px,100%);height:min(900px,100%);min-height:540px;overflow:hidden;border:1px solid rgba(191,213,228,.18);background:#02060b;box-shadow:0 36px 140px rgba(0,0,0,.65);color:#eef4f6}
+.black-hole-topline,.black-hole-footer{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 22px;color:#8293a0;font:9px var(--font-mono);letter-spacing:.1em}
+.black-hole-topline{border-bottom:1px solid rgba(191,213,228,.12)}
+.black-hole-topline button{display:flex;align-items:center;gap:8px;border:0;background:transparent;color:#eaf1f4;font:20px var(--font-display);cursor:pointer}
+.black-hole-topline button span{font:9px var(--font-mono);letter-spacing:.1em}
+.black-hole-canvas{position:relative;flex:1;min-height:0;overflow:hidden;background:#02060b;cursor:grab;touch-action:pan-y}
+.black-hole-canvas:active{cursor:grabbing}
+.black-hole-canvas canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.black-hole-caption{position:absolute;z-index:1;left:clamp(22px,6vw,88px);bottom:clamp(30px,7vh,76px);max-width:470px;pointer-events:none;text-shadow:0 2px 22px rgba(0,0,0,.95)}
+.black-hole-caption .eyebrow{color:#e0b77d;font-size:9px;letter-spacing:.16em}
+.black-hole-caption h2{margin:13px 0;font-size:clamp(36px,5vw,68px);line-height:1.02;letter-spacing:-.06em}
+.black-hole-caption>p:not(.eyebrow){max-width:390px;color:#b2c0ca;font-size:13px;line-height:1.8}
+.black-hole-caption>span{display:inline-block;margin-top:13px;color:#e0b77d;font:9px var(--font-mono);letter-spacing:.1em}
+.black-hole-hint{position:absolute;right:clamp(22px,4vw,56px);bottom:34px;color:rgba(202,216,226,.7);font:8px var(--font-mono);letter-spacing:.14em;pointer-events:none}
+.black-hole-hint span{margin-left:8px;color:#e0b77d}
+.black-hole-footer{border-top:1px solid rgba(191,213,228,.12);font-size:8px}
+.black-hole-fallback{position:absolute;z-index:3;top:20px;left:20px;max-width:320px;color:#fff;font-size:12px}
+@keyframes black-hole-fade-in{from{opacity:0}to{opacity:1}}
+@media(max-width:640px){.black-hole-overlay{padding:0}.black-hole-panel{width:100%;height:100%;min-height:0;border:0}.black-hole-topline,.black-hole-footer{padding:14px 16px;font-size:8px}.black-hole-footer{align-items:flex-start;flex-direction:column;gap:7px}.black-hole-caption{right:20px;left:20px;bottom:52px}.black-hole-caption h2{font-size:clamp(34px,10vw,48px)}.black-hole-caption>p:not(.eyebrow){font-size:12px}.black-hole-hint{right:20px;bottom:17px}}
+@media(prefers-reduced-motion:reduce){.black-hole-overlay{animation:none}}
