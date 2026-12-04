@@ -82,18 +82,21 @@ void main() {
   float outerEdge = 1.0 - smoothstep(0.88, 1.04, diskRadius);
   float orbit = diskAngle * 3.4 - log(max(diskRadius, 0.001)) * 5.8 - uTime * 0.62;
   vec2 flowUv = vec2(diskAngle * 3.8 + uTime * 0.13, diskRadius * 21.0 - uTime * 0.24);
-  float turbulence = fbm(flowUv) * 0.7 + fbm(flowUv * 2.3 + vec2(4.2, -uTime * 0.08)) * 0.3;
+  float turbulence = fbm(flowUv) * 0.58 + fbm(flowUv * 2.3 + vec2(4.2, -uTime * 0.08)) * 0.27 + fbm(flowUv * 4.1 + vec2(-uTime * 0.19, 8.7)) * 0.15;
   float bands = 0.5 + 0.5 * sin(diskRadius * 58.0 - orbit * 0.62 + turbulence * 5.0);
   float filaments = 0.5 + 0.5 * sin(orbit + turbulence * 5.5 + sin(diskAngle * 4.0 - uTime * 0.3));
+  float fineFilaments = pow(max(0.0, 0.5 + 0.5 * sin(orbit * 2.2 + turbulence * 8.0 + diskRadius * 31.0)), 5.0);
+  float outerDust = exp(-pow((diskRadius - 0.68 - sin(diskAngle * 3.0 + uTime * 0.08) * 0.035) * 9.0, 2.0)) * (0.35 + turbulence * 0.65);
   float verticalProfile = exp(-abs(q.y) * 8.2);
   float clumps = smoothstep(0.2, 0.82, turbulence + bands * 0.32);
   float diskDensity = innerEdge * outerEdge * verticalProfile
-    * (0.16 + 0.5 * bands + 0.34 * filaments) * (0.38 + clumps * 0.85);
+    * (0.12 + 0.43 * bands + 0.28 * filaments + fineFilaments * 0.22) * (0.34 + clumps * 0.78);
   float relativisticBoost = 0.48 + 1.05 * smoothstep(-0.5, 0.52, -q.x);
   float hotSpots = pow(max(0.0, sin(orbit * 1.7 + turbulence * 4.0)), 8.0);
   vec3 plasma = mix(vec3(0.48, 0.035, 0.012), vec3(1.0, 0.68, 0.32), smoothstep(0.25, 0.78, turbulence + bands * 0.3));
   plasma = mix(plasma, vec3(0.58, 0.76, 1.0), smoothstep(0.78, 1.0, turbulence) * 0.28);
   color += plasma * diskDensity * relativisticBoost * (1.55 + hotSpots * 0.7);
+  color += mix(vec3(0.16, 0.28, 0.42), vec3(0.78, 0.42, 0.2), smoothstep(0.35, 0.82, turbulence)) * outerDust * verticalProfile * 0.24;
   color += vec3(1.0, 0.27, 0.07) * exp(-pow((diskRadius - 0.34) * 17.0, 2.0)) * verticalProfile * 0.22;
 
   // Black event horizon occludes the disk and leaves a soft gravitational rim.

@@ -53,3 +53,6 @@ html{scroll-padding-top:112px}
 @media(max-width:380px){.quick-nav{max-width:calc(100vw - 12px)}.quick-nav a{min-width:32px;padding:0 6px}}
 @media(prefers-reduced-motion:reduce){.quick-nav,.quick-nav a,.quick-nav-top,.desktop-nav a::after,.reading-progress span{transition:none!important}}
 
+.quick-nav-label{display:block}
+@media(max-width:760px){.quick-nav-label{display:none}.quick-nav a[aria-current="location"] .quick-nav-label{display:inline}.quick-nav-indicator{top:5px;bottom:5px}}
+@media(prefers-reduced-motion:reduce){.quick-nav-indicator{transition:none!important}}

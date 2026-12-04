@@ -56,6 +56,43 @@ const copy = {
   },
 }
 
+const typewriterWords = {
+  en: ['RELIABLE BACKEND SYSTEMS', 'THOUGHTFUL API DESIGN', 'ENGINEERING WITH PURPOSE'],
+  vi: ['\u0048\u1EC6 \u0054\u0048\u1ED0\u004E\u0047 \u0042\u0041\u0043\u004B\u0045\u004E\u0044 \u0054\u0049\u004E \u0043\u1EAC\u0059', '\u0054\u0048\u0049\u1EBE\u0054 \u004B\u1EBE \u0041\u0050\u0049 \u0043\u00D3 \u0043\u0048\u1EE6 \u0110\u00CD\u0043\u0048', '\u004B\u1EF8 \u0054\u0048\u0055\u1EAC\u0054 \u0048\u01AF\u1EDB\u004E\u0047 \u0110\u1EBE\u004E \u0047\u0049\u00C1 \u0054\u0052\u1ECA'],
+}
+
+function TypewriterText({ language, enabled }: { language: Language; enabled: boolean }) {
+  const [wordIndex, setWordIndex] = useState(0)
+  const [visibleLength, setVisibleLength] = useState(enabled ? 0 : typewriterWords[language][0].length)
+  const words = typewriterWords[language]
+  useEffect(() => {
+    if (!enabled || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const word = words[wordIndex % words.length]
+    let length = 0
+    let deleting = false
+    let timer = 0
+    const tick = () => {
+      length += deleting ? -1 : 1
+      setVisibleLength(Math.max(0, length))
+      if (length >= word.length) {
+        deleting = true
+        timer = window.setTimeout(tick, 1700)
+      } else if (length <= 0 && deleting) {
+        deleting = false
+        setWordIndex((current) => (current + 1) % words.length)
+        timer = window.setTimeout(tick, 240)
+      } else {
+        timer = window.setTimeout(tick, deleting ? 28 : 58)
+      }
+    }
+    timer = window.setTimeout(tick, 180)
+    return () => window.clearTimeout(timer)
+  }, [enabled, language, wordIndex, words])
+  const current = words[wordIndex % words.length]
+  const shouldAnimate = enabled && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  return <span className="typewriter-text" aria-label={current}><span aria-hidden="true">{current.slice(0, shouldAnimate ? visibleLength : current.length)}</span><span className="typewriter-caret" aria-hidden="true" /></span>
+}
+
 function App() {
   const [theme, setTheme] = useState<Theme>(() => localStorage.getItem('portfolio-theme') === 'light' ? 'light' : 'dark')
   const [language, setLanguage] = useState<Language>(() => localStorage.getItem('portfolio-language') === 'vi' ? 'vi' : 'en')
@@ -189,7 +226,7 @@ function App() {
       </header>
 
       <section className="hero" id="home" aria-labelledby="hero-title">
-        <div className="hero-topline"><span className="eyebrow"><span className="availability-dot" /> {t.role}</span><span className="hero-index">PORTFOLIO — 2026</span></div>
+        <div className="hero-topline"><span className="eyebrow"><span className="availability-dot" /> <TypewriterText language={language} enabled={motionEnabled} /></span><span className="hero-index">PORTFOLIO — 2026</span></div>
         <div className="hero-main">
           <div className="hero-copy" data-reveal>
             <p className="hero-kicker">{t.kicker} <span>NGUYEN VAN THANG.</span></p>
@@ -225,7 +262,8 @@ function App() {
       {projectRoute && !selectedProject && <div className="project-not-found"><p className="eyebrow">404 / PROJECT NOT FOUND</p><h1>Project unavailable.</h1><button className="button-primary" type="button" onClick={closeProject}>BACK TO PORTFOLIO ↗</button></div>}
       {blackHoleOpen && <Suspense fallback={<div className="black-hole-loading" role="status">INITIALIZING WEBGL EXPERIENCE…</div>}><BlackHoleExperience onClose={closeBlackHole} motionEnabled={motionEnabled} language={language} /></Suspense>}
 
-      <nav className={'quick-nav ' + (showQuickNav && !projectRoute ? 'is-visible' : '')} aria-label={language === 'en' ? 'Quick page navigation' : 'Điều hướng nhanh'} aria-hidden={!showQuickNav || Boolean(projectRoute)}>
+      <nav style={{ ['--active-index']: sectionIds.indexOf(activeSection) } as import('react').CSSProperties} className={'quick-nav ' + (showQuickNav && !projectRoute ? 'is-visible' : '')} aria-label={language === 'en' ? 'Quick page navigation' : 'Điều hướng nhanh'} aria-hidden={!showQuickNav || Boolean(projectRoute)}>
+        <span className="quick-nav-indicator" aria-hidden="true" />
         {sectionIds.map((id, index) => <a href={'#' + id} key={id} tabIndex={showQuickNav && !projectRoute ? 0 : -1} aria-current={activeSection === id ? 'location' : undefined} title={t.dock[index]}><span className="quick-nav-dot" aria-hidden="true" /><span className="quick-nav-label">{t.dock[index]}</span></a>)}
         <button className="quick-nav-top" type="button" onClick={() => window.scrollTo({ top: 0, behavior: motionEnabled ? 'smooth' : 'auto' })} tabIndex={showQuickNav && !projectRoute ? 0 : -1} aria-label={t.backToTop} title={t.backToTop}>↑</button>
       </nav>
