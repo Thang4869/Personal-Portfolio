@@ -114,7 +114,8 @@ void main() {
   bool captured = false;
   bool diskHit = false;
 
-  // Integrate a bent light path through the Schwarzschild-like gravitational field.
+  // Adaptive integration keeps distant camera views and near-horizon views consistent.
+  // Plane-crossing interpolation prevents the thin disk from disappearing between samples.
   for (int i = 0; i < RAY_STEPS; i++) {
     float radius = length(position);
     closestRadius = min(closestRadius, radius);
@@ -122,27 +123,35 @@ void main() {
       captured = true;
       break;
     }
-    if (radius > 24.0 && i > 12) break;
+    if (radius > 24.0 && dot(position, direction) > 0.0) break;
 
+    float stepSize = clamp(radius * 0.045, 0.016, 0.18);
     vec3 perpendicular = position - direction * dot(position, direction);
-    vec3 acceleration = -1.5 * EVENT_HORIZON * perpendicular / max(radius * radius * radius, 0.035);
-    direction = normalize(direction + acceleration * STEP_SIZE);
-    vec3 nextPosition = position + direction * STEP_SIZE;
+    vec3 acceleration = -1.5 * EVENT_HORIZON * perpendicular
+      / max(radius * radius * radius, 0.035);
+    vec3 nextDirection = normalize(direction + acceleration * stepSize);
+    vec3 nextPosition = position + nextDirection * stepSize;
 
-    // The disk is a thin 3D plane. Sampling it along the curved ray creates
-    // the upper and lower lensed images when the far side passes behind the hole.
-    float slab = exp(-abs(position.z) * 34.0);
-    float diskRadius = length(position.xy);
-    if (slab > 0.025 && diskRadius > DISK_INNER && diskRadius < DISK_OUTER) {
-      vec3 emission = plasmaEmission(position, direction, uTime);
-      float stepOpacity = clamp(slab * 0.15, 0.0, 0.28);
-      accumulated += emission * transmittance * stepOpacity;
-      transmittance *= 1.0 - stepOpacity * 0.72;
-      diskHit = true;
+    // Intersect the curved ray segment with the disk plane at z = 0.
+    float z0 = position.z;
+    float z1 = nextPosition.z;
+    if (z0 * z1 <= 0.0 && abs(z0 - z1) > 0.00001) {
+      float crossing = clamp(z0 / (z0 - z1), 0.0, 1.0);
+      vec3 hitPosition = mix(position, nextPosition, crossing);
+      float diskRadius = length(hitPosition.xy);
+      if (diskRadius > DISK_INNER && diskRadius < DISK_OUTER) {
+        vec3 emission = plasmaEmission(hitPosition, nextDirection, uTime);
+        float pathThickness = 0.055 / max(abs(nextDirection.z), 0.075);
+        float stepOpacity = clamp(1.0 - exp(-pathThickness * 2.8), 0.0, 0.82);
+        accumulated += emission * transmittance * stepOpacity;
+        transmittance *= 1.0 - stepOpacity * 0.78;
+        diskHit = true;
+      }
     }
-    position = nextPosition;
-  }
 
+    position = nextPosition;
+    direction = nextDirection;
+  }
   vec3 background = starfield(direction);
   float lensHalo = exp(-pow((closestRadius - EVENT_HORIZON * 1.52) * 5.8, 2.0));
   vec3 photonGlow = vec3(1.0, 0.48, 0.18) * lensHalo * 0.19;
