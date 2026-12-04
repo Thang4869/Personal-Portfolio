@@ -117,9 +117,9 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
       if (!dragging) {
         targetPointer.add(velocity.clone().multiplyScalar(Math.min(delta * 60, 2)))
         targetPointer.clamp(new THREE.Vector2(-1, -1), new THREE.Vector2(1, 1))
-        velocity.multiplyScalar(Math.pow(0.035, delta))
+        velocity.multiplyScalar(Math.pow(0.22, delta))
       }
-      pointer.lerp(targetPointer, 1 - Math.exp(-delta * 4.2))
+      pointer.lerp(targetPointer, 1 - Math.exp(-delta * 5.8))
       material.uniforms.uPointer.value.copy(pointer)
       renderer.render(scene, camera)
       if (animate && !document.hidden) animationId = requestAnimationFrame(render)
