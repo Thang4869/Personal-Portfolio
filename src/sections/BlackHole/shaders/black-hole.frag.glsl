@@ -1,4 +1,4 @@
-precision highp float;
+﻿precision highp float;
 uniform vec2 uResolution;
 uniform float uTime;
 uniform vec2 uPointer;
@@ -6,105 +6,117 @@ varying vec2 vUv;
 
 float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + vec2(45.32));
+  p += dot(p, p + 34.345);
   return fract(p.x * p.y);
 }
 
 float noise(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
-  f *= f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
-    mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0)), f.x),
-    f.y
-  );
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+    mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0)), f.x), f.y);
 }
 
 float fbm(vec2 p) {
-  float sum = 0.0;
-  float amplitude = 0.5;
+  float value = 0.0;
+  float amp = 0.5;
   for (int i = 0; i < 4; i++) {
-    sum += noise(p) * amplitude;
-    p = mat2(1.6, -1.2, 1.2, 1.6) * p + vec2(17.1);
-    amplitude *= 0.5;
+    value += noise(p) * amp;
+    p = mat2(1.6, -1.2, 1.2, 1.6) * p + 17.17;
+    amp *= 0.5;
   }
-  return sum;
+  return value;
 }
 
-vec3 starField(vec2 p) {
+vec3 stars(vec2 uv) {
   vec3 result = vec3(0.0);
-  for (int i = 0; i < 3; i++) {
-    float scale = 90.0 + float(i) * 95.0;
-    vec2 cell = floor(p * scale);
-    vec2 local = fract(p * scale) - 0.5;
-    float seed = hash21(cell + vec2(float(i) * 71.0));
-    vec2 offset = vec2(hash21(cell), hash21(cell + vec2(2.0))) - 0.5;
-    float star = 1.0 - smoothstep(0.006, 0.025, length(local - offset * 0.7));
-    star *= step(0.989 - float(i) * 0.003, seed);
-    vec3 tint = mix(vec3(0.48, 0.65, 0.92), vec3(1.0, 0.76, 0.52), hash21(cell + 4.1));
-    result += tint * star * (0.65 + 0.35 * sin(uTime * 0.8 + seed * 28.0));
+  for (int layer = 0; layer < 3; layer++) {
+    float scale = 82.0 + float(layer) * 74.0;
+    vec2 cell = floor(uv * scale);
+    vec2 local = fract(uv * scale) - 0.5;
+    float seed = hash21(cell + float(layer) * 91.7);
+    vec2 offset = vec2(hash21(cell + 2.3), hash21(cell + 7.1)) - 0.5;
+    float radius = mix(0.006, 0.018, hash21(cell + 11.0));
+    float star = 1.0 - smoothstep(radius * 0.25, radius, length(local - offset * 0.72));
+    star *= step(0.986 - float(layer) * 0.004, seed);
+    float twinkle = 0.82 + 0.18 * sin(uTime * 0.7 + seed * 30.0);
+    vec3 tint = mix(vec3(0.58, 0.68, 0.88), vec3(1.0, 0.88, 0.72), hash21(cell + 19.4));
+    result += tint * star * twinkle * (0.45 + float(layer) * 0.22);
   }
   return result;
 }
 
+vec3 accretion(vec2 disk, float radius, float angle, float time, float thickness) {
+  float inner = smoothstep(0.235, 0.285, radius);
+  float outer = 1.0 - smoothstep(0.76, 0.91, radius);
+  float spiral = angle * 4.0 - log(max(radius, 0.001)) * 5.2 - time * 0.72;
+  vec2 flow = vec2(angle * 3.5 + time * 0.16, radius * 24.0 - time * 0.38);
+  float turbulence = fbm(flow) * 0.56
+    + fbm(flow * 2.1 + vec2(3.7, -time * 0.12)) * 0.29
+    + fbm(flow * 4.0 + vec2(-time * 0.2, 8.1)) * 0.15;
+  float turbulentBands = 0.5 + 0.5 * sin(spiral + turbulence * 7.0 + sin(angle * 3.0));
+  float fineThreads = pow(max(0.0, 0.5 + 0.5 * sin(spiral * 2.3 + radius * 42.0 + turbulence * 9.0)), 5.0);
+  float clumps = smoothstep(0.24, 0.82, turbulence + turbulentBands * 0.25);
+  float density = inner * outer * exp(-abs(disk.y) / max(thickness, 0.001));
+  density *= (0.12 + turbulentBands * 0.48 + fineThreads * 0.34) * (0.32 + clumps * 0.92);
+  float beaming = mix(0.48, 1.55, smoothstep(-0.48, 0.48, -disk.x));
+  float hot = pow(max(0.0, sin(spiral * 1.55 + turbulence * 5.0)), 9.0);
+  vec3 plasma = mix(vec3(0.34, 0.012, 0.035), vec3(1.0, 0.26, 0.035), smoothstep(0.25, 0.72, turbulence + turbulentBands * 0.25));
+  plasma = mix(plasma, vec3(1.0, 0.91, 0.72), smoothstep(0.57, 0.91, turbulentBands + turbulence * 0.35) * 0.88);
+  plasma *= beaming * (1.35 + hot * 0.8);
+  float purpleRim = exp(-pow((radius - 0.79) * 18.0, 2.0));
+  return plasma * density + vec3(0.48, 0.015, 0.42) * purpleRim * density * 0.9;
+}
+
 void main() {
   float aspect = uResolution.x / max(uResolution.y, 1.0);
-  float cinematicOffset = aspect > 1.25 ? 0.2 : 0.0;
-  vec2 p = (vUv - 0.5) * vec2(aspect, 1.0);
-  vec2 q = p - vec2(cinematicOffset, 0.025) - uPointer * vec2(0.022, 0.016);
+  vec2 screen = (vUv - 0.5) * vec2(aspect, 1.0);
+  float orbitRotation = uPointer.x * 0.62;
+  float inclination = 0.32 + (uPointer.y * 0.5 + 0.5) * 0.92;
+  float projectedHeight = max(sin(inclination), 0.13);
+  float c = cos(orbitRotation);
+  float s = sin(orbitRotation);
+  vec2 rotated = mat2(c, -s, s, c) * screen;
+  vec2 q = rotated - vec2(0.0, 0.015);
   float radius = length(q);
   float angle = atan(q.y, q.x);
 
-  // A radial lens map bends the background around the dark core.
-  vec2 direction = q / max(radius, 0.0001);
-  float bend = 0.105 / (radius + 0.075);
-  vec2 lensed = q + direction * bend * exp(-radius * 1.8);
-  vec3 color = vec3(0.002, 0.005, 0.012);
-  color += vec3(0.018, 0.032, 0.058) * fbm(lensed * 3.2 + vec2(uTime * 0.004, 0.0));
-  color += starField(lensed + 0.5);
+  // Background stars are gently lensed around the photon region.
+  vec2 rayDirection = q / max(radius, 0.0001);
+  float lensStrength = 0.026 / max(radius - 0.12, 0.055);
+  vec2 lensedScreen = screen + rayDirection * lensStrength * exp(-radius * 2.8);
+  vec3 color = vec3(0.004, 0.003, 0.009);
+  color += vec3(0.018, 0.012, 0.026) * fbm(lensedScreen * 3.4 + uTime * 0.006);
+  color += stars(lensedScreen + 0.5);
 
-  // Thin, uneven photon ring with a warmer lower edge.
-  float ringWarp = sin(angle * 5.0 + uTime * 0.22) * 0.0025
-    + sin(angle * 11.0 - uTime * 0.16) * 0.0012;
-  float ringRadius = 0.235 + ringWarp;
-  float ring = exp(-pow((radius - ringRadius) * 118.0, 2.0));
-  float ringHalo = exp(-pow((radius - 0.245) * 23.0, 2.0));
-  vec3 ringColor = mix(vec3(1.0, 0.32, 0.075), vec3(1.0, 0.91, 0.68), smoothstep(-0.25, 0.42, q.y));
-  float ringPulse = 0.9 + 0.1 * sin(uTime * 1.4 + angle * 3.0);
-  color += ringColor * (ring * 1.65 + ringHalo * 0.16) * ringPulse;
+  // Project the physical disk plane into the view: inclination changes its apparent thickness.
+  vec2 disk = vec2(q.x, q.y / projectedHeight);
+  float diskRadius = length(disk);
+  float diskAngle = atan(disk.y, disk.x);
+  float diskThickness = mix(0.105, 0.19, projectedHeight);
+  color += accretion(disk, diskRadius, diskAngle, uTime, diskThickness);
 
-  // Edge-on accretion disk: layered orbital filaments, not a single cloud.
-  float diskY = q.y * 2.9;
-  float diskRadius = length(vec2(q.x, diskY));
-  float diskAngle = atan(diskY, q.x);
-  float innerEdge = smoothstep(0.265, 0.34, diskRadius);
-  float outerEdge = 1.0 - smoothstep(0.88, 1.04, diskRadius);
-  float orbit = diskAngle * 3.4 - log(max(diskRadius, 0.001)) * 5.8 - uTime * 0.62;
-  vec2 flowUv = vec2(diskAngle * 3.8 + uTime * 0.13, diskRadius * 21.0 - uTime * 0.24);
-  float turbulence = fbm(flowUv) * 0.58 + fbm(flowUv * 2.3 + vec2(4.2, -uTime * 0.08)) * 0.27 + fbm(flowUv * 4.1 + vec2(-uTime * 0.19, 8.7)) * 0.15;
-  float bands = 0.5 + 0.5 * sin(diskRadius * 58.0 - orbit * 0.62 + turbulence * 5.0);
-  float filaments = 0.5 + 0.5 * sin(orbit + turbulence * 5.5 + sin(diskAngle * 4.0 - uTime * 0.3));
-  float fineFilaments = pow(max(0.0, 0.5 + 0.5 * sin(orbit * 2.2 + turbulence * 8.0 + diskRadius * 31.0)), 5.0);
-  float outerDust = exp(-pow((diskRadius - 0.68 - sin(diskAngle * 3.0 + uTime * 0.08) * 0.035) * 9.0, 2.0)) * (0.35 + turbulence * 0.65);
-  float verticalProfile = exp(-abs(q.y) * 8.2);
-  float clumps = smoothstep(0.2, 0.82, turbulence + bands * 0.32);
-  float diskDensity = innerEdge * outerEdge * verticalProfile
-    * (0.12 + 0.43 * bands + 0.28 * filaments + fineFilaments * 0.22) * (0.34 + clumps * 0.78);
-  float relativisticBoost = 0.48 + 1.05 * smoothstep(-0.5, 0.52, -q.x);
-  float hotSpots = pow(max(0.0, sin(orbit * 1.7 + turbulence * 4.0)), 8.0);
-  vec3 plasma = mix(vec3(0.48, 0.035, 0.012), vec3(1.0, 0.68, 0.32), smoothstep(0.25, 0.78, turbulence + bands * 0.3));
-  plasma = mix(plasma, vec3(0.58, 0.76, 1.0), smoothstep(0.78, 1.0, turbulence) * 0.28);
-  color += plasma * diskDensity * relativisticBoost * (1.55 + hotSpots * 0.7);
-  color += mix(vec3(0.16, 0.28, 0.42), vec3(0.78, 0.42, 0.2), smoothstep(0.35, 0.82, turbulence)) * outerDust * verticalProfile * 0.24;
-  color += vec3(1.0, 0.27, 0.07) * exp(-pow((diskRadius - 0.34) * 17.0, 2.0)) * verticalProfile * 0.22;
+  // The far side is bent over and under the shadow, producing the two lensed arcs.
+  float arcRadius = length(q);
+  float arcAngle = atan(q.y, q.x);
+  float upperArc = exp(-pow((arcRadius - (0.285 + 0.035 * sin(arcAngle))) * 34.0, 2.0));
+  float lowerArc = exp(-pow((arcRadius - (0.302 - 0.026 * sin(arcAngle))) * 31.0, 2.0));
+  float arcMask = smoothstep(0.10, 0.72, abs(sin(arcAngle))) * (0.55 + 0.45 * sin(arcAngle * 2.0 + uTime * 0.22));
+  vec3 lensHot = mix(vec3(0.95, 0.12, 0.035), vec3(1.0, 0.88, 0.68), 0.72 + 0.18 * sin(arcAngle * 5.0 + uTime));
+  color += lensHot * (upperArc * 0.58 + lowerArc * 0.38) * arcMask;
 
-  // Black event horizon occludes the disk and leaves a soft gravitational rim.
-  float horizon = 1.0 - smoothstep(0.218, 0.228, radius);
-  color *= 1.0 - horizon;
-  float innerGlow = exp(-pow((radius - 0.218) * 62.0, 2.0));
-  color += ringColor * innerGlow * 0.12;
-  color *= 1.0 - smoothstep(0.9, 1.55, length(p));
-  color = pow(max(color, vec3(0.0)), vec3(0.92));
+  // A compact, asymmetric photon rim surrounds the true black shadow.
+  float rimWarp = sin(angle * 5.0 + uTime * 0.18) * 0.0022 + sin(angle * 9.0 - uTime * 0.13) * 0.001;
+  float photonRing = exp(-pow((radius - (0.205 + rimWarp)) * 145.0, 2.0));
+  float halo = exp(-pow((radius - 0.218) * 28.0, 2.0));
+  vec3 rimColor = mix(vec3(1.0, 0.22, 0.045), vec3(1.0, 0.94, 0.76), smoothstep(-0.42, 0.38, q.y));
+  color += rimColor * (photonRing * 1.9 + halo * 0.12);
+
+  float shadow = 1.0 - smoothstep(0.198, 0.207, radius);
+  color *= 1.0 - shadow;
+  color *= 1.0 - smoothstep(0.95, 1.48, length(screen));
+  color = color / (1.0 + color * 0.12);
+  color = pow(max(color, vec3(0.0)), vec3(0.88));
   gl_FragColor = vec4(color, 1.0);
 }
