@@ -1,4 +1,4 @@
-﻿precision highp float;
+precision highp float;
 uniform vec2 uResolution;
 uniform float uTime;
 uniform vec2 uPointer;
