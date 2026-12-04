@@ -160,9 +160,10 @@ void main() {
   vec3 background = starfield(direction);
   float lensHalo = exp(-pow((closestRadius - EVENT_HORIZON * 1.52) * 5.8, 2.0));
   vec3 photonGlow = vec3(1.0, 0.48, 0.18) * lensHalo * 0.19;
-  // The event-horizon shadow is a true black silhouette; the bent background
-  // is sampled along the deflected ray everywhere outside the captured region.
-  vec3 color = captured ? vec3(0.0) : background * transmittance + accumulated;
+  // Composite in ray order: disk emission encountered before the event horizon
+  // remains visible in front of the black shadow. Only the background is hidden
+  // when the ray is captured; never discard already accumulated disk light.
+  vec3 color = accumulated + (captured ? vec3(0.0) : background * transmittance);
   color += photonGlow * (captured ? 0.0 : 1.0);
 
   // A faint gravitationally scattered corona remains visible around the shadow.
