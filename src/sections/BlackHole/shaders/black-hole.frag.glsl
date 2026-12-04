@@ -9,6 +9,8 @@ uniform float uTanHalfFov;
 varying vec2 vUv;
 
 const float EVENT_HORIZON = 0.58;
+// Schwarzschild isotropic-coordinate mass parameter: the horizon is at rho = M/2.
+const float SCHWARZSCHILD_A = 0.58;
 const float DISK_INNER = 0.86;
 const float DISK_OUTER = 3.25;
 const int RAY_STEPS = 320;
@@ -124,34 +126,46 @@ void main() {
     }
     if (radius > 24.0 && dot(position, direction) > 0.0) break;
 
-    float stepSize = clamp(radius * 0.028, 0.006, 0.12);
-    vec3 perpendicular = position - direction * dot(position, direction);
-    vec3 acceleration = -1.5 * EVENT_HORIZON * perpendicular
-      / max(radius * radius * radius, 0.035);
+    float stepSize = clamp((radius - EVENT_HORIZON) * 0.035, 0.004, 0.12);
+    // Schwarzschild light rays in isotropic coordinates can be integrated as
+    // optical-geodesics in the equivalent refractive index n(rho).
+    float safeRadius = max(radius, EVENT_HORIZON + 0.008);
+    float dLogNdr = -3.0 * SCHWARZSCHILD_A
+      / (safeRadius * (safeRadius + SCHWARZSCHILD_A))
+      - SCHWARZSCHILD_A
+      / (safeRadius * (safeRadius - SCHWARZSCHILD_A));
+    vec3 gradLogN = (position / safeRadius) * dLogNdr;
+    vec3 acceleration = gradLogN - direction * dot(direction, gradLogN);
     vec3 halfDirection = normalize(direction + acceleration * stepSize * 0.5);
     vec3 midpoint = position + halfDirection * (stepSize * 0.5);
-    float midpointRadius = max(length(midpoint), EVENT_HORIZON);
-    vec3 midpointPerpendicular = midpoint - halfDirection * dot(midpoint, halfDirection);
-    vec3 midpointAcceleration = -1.5 * EVENT_HORIZON * midpointPerpendicular
-      / max(midpointRadius * midpointRadius * midpointRadius, 0.035);
+    float midpointRadius = max(length(midpoint), EVENT_HORIZON + 0.008);
+    float midpointDLogNdr = -3.0 * SCHWARZSCHILD_A
+      / (midpointRadius * (midpointRadius + SCHWARZSCHILD_A))
+      - SCHWARZSCHILD_A
+      / (midpointRadius * (midpointRadius - SCHWARZSCHILD_A));
+    vec3 midpointGradLogN = (midpoint / midpointRadius) * midpointDLogNdr;
+    vec3 midpointAcceleration = midpointGradLogN
+      - halfDirection * dot(halfDirection, midpointGradLogN);
     vec3 nextDirection = normalize(direction + midpointAcceleration * stepSize);
     vec3 nextPosition = position + normalize(direction + nextDirection) * stepSize;
 
-    // Intersect the curved ray segment with the disk plane at z = 0.
-    float z0 = position.z;
-    float z1 = nextPosition.z;
-    if (z0 * z1 <= 0.0 && abs(z0 - z1) > 0.00001) {
-      float crossing = clamp(z0 / (z0 - z1), 0.0, 1.0);
-      vec3 hitPosition = mix(position, nextPosition, crossing);
-      float diskRadius = length(hitPosition.xy);
-      if (diskRadius > DISK_INNER && diskRadius < DISK_OUTER) {
-        vec3 emission = plasmaEmission(hitPosition, nextDirection, uTime);
-        float pathThickness = 0.055 / max(abs(nextDirection.z), 0.075);
-        float stepOpacity = clamp(1.0 - exp(-pathThickness * 2.8), 0.0, 0.82);
-        accumulated += emission * transmittance * stepOpacity;
-        transmittance *= 1.0 - stepOpacity * 0.78;
-        diskHit = true;
-      }
+    // Treat the accretion disk as a finite-thickness, optically thick plasma.
+    // Volumetric sampling is essential at edge-on views: a ray can travel along
+    // the disk plane without ever crossing z = 0, which a thin-plane test misses.
+    vec3 samplePosition = (position + nextPosition) * 0.5;
+    float diskRadius = length(samplePosition.xy);
+    float diskHeight = 0.018 + diskRadius * 0.018;
+    float verticalDensity = exp(-0.5 * pow(samplePosition.z / diskHeight, 2.0));
+    float radialDensity = smoothstep(DISK_INNER, DISK_INNER + 0.14, diskRadius)
+      * (1.0 - smoothstep(DISK_OUTER - 0.22, DISK_OUTER, diskRadius));
+    float diskDensity = verticalDensity * radialDensity;
+    if (diskDensity > 0.008 && transmittance > 0.002) {
+      vec3 emission = plasmaEmission(samplePosition, nextDirection, uTime);
+      float opticalDepth = diskDensity * stepSize / diskHeight * 1.8;
+      float stepOpacity = clamp(1.0 - exp(-opticalDepth), 0.0, 0.985);
+      accumulated += emission * transmittance * stepOpacity;
+      transmittance *= 1.0 - stepOpacity;
+      diskHit = true;
     }
 
     position = nextPosition;
