@@ -34,7 +34,7 @@ const copy = {
     contactEyebrow: 'LET’S BUILD SOMETHING', contactTitle: <>Have a role or project<br /><span>in mind?</span></>,
     contactText: 'I’m open to internship and Fresher Backend opportunities, technical conversations, and collaborative projects.',
     email: 'SEND AN EMAIL', github: 'GITHUB', linkedin: 'LINKEDIN', zalo: 'ZALO',
-    backToTop: 'BACK TO TOP', blackHole: 'ENTER BLACK HOLE EXPERIENCE',
+    backToTop: 'L?N ??U TRANG', blackHole: 'KH?M PH? H? ?EN V? TR?',
   },
   vi: {
     nav: ['GIỚI THIỆU', 'DỰ ÁN', 'KỸ NĂNG', 'MINH CHỨNG', 'LIÊN HỆ'],
