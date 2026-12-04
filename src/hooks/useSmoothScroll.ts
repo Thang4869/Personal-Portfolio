@@ -15,7 +15,7 @@ export function useSmoothScroll(enabled: boolean) {
       easing: (value) => 1 - Math.pow(1 - value, 4),
       smoothWheel: true,
       syncTouch: true,
-      touchInertiaMultiplier: 1.15,
+      touchMultiplier: 1.15,
       wheelMultiplier: 0.82,
       anchors: false,
       autoRaf: false,
@@ -68,3 +68,4 @@ export function useSmoothScroll(enabled: boolean) {
     }
   }, [enabled])
 }
+
