@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import vertexShader from './shaders/black-hole.vert.glsl?raw'
 import fragmentShader from './shaders/black-hole.frag.glsl?raw'
@@ -14,6 +14,7 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
   useEffect(() => {
     const host = canvasHost.current
     if (!host) return
+
     let renderer: THREE.WebGLRenderer
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
@@ -45,6 +46,7 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
     const lastPointer = new THREE.Vector2()
     let dragging = false
     let previousFrame = 0
+
     const onPointerDown = (event: PointerEvent) => {
       dragging = true
       velocity.set(0, 0)
@@ -68,6 +70,7 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
         )
       }
     }
+
     host.addEventListener('pointerdown', onPointerDown)
     host.addEventListener('pointerup', onPointerUp)
     host.addEventListener('pointercancel', onPointerUp)
@@ -104,9 +107,13 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
       renderer.render(scene, camera)
       if (animate && !document.hidden) animationId = requestAnimationFrame(render)
     }
+
     const onVisibilityChange = () => {
       if (document.hidden) cancelAnimationFrame(animationId)
-      else if (animate) { previousFrame = 0; animationId = requestAnimationFrame(render) }
+      else if (animate) {
+        previousFrame = 0
+        animationId = requestAnimationFrame(render)
+      }
     }
     document.addEventListener('visibilitychange', onVisibilityChange)
     if (animate) animationId = requestAnimationFrame(render)
@@ -143,20 +150,41 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
   return (
     <div className="black-hole-overlay" role="dialog" aria-modal="true" aria-labelledby="black-hole-title" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose() }}>
       <div className="black-hole-panel">
-        <div className="black-hole-topline"><span>PORTFOLIO / EXPERIMENT 001</span><button type="button" onClick={onClose} aria-label={vi ? 'Đóng trải nghiệm' : 'Close experience'}>× <span>{vi ? 'ĐÓNG' : 'CLOSE'}</span></button></div>
+        <div className="black-hole-topline">
+          <span>PORTFOLIO / EXPERIMENT 001</span>
+          <button type="button" onClick={onClose} aria-label={vi ? 'Đóng trải nghiệm' : 'Close experience'}>
+            × <span>{vi ? 'ĐÓNG' : 'CLOSE'}</span>
+          </button>
+        </div>
         <div className="black-hole-canvas" ref={canvasHost}>
-          <p ref={fallback} className="black-hole-fallback" hidden>{vi ? 'Trình duyệt không hỗ trợ WebGL. Hãy bật hardware acceleration để xem trải nghiệm 3D.' : 'WebGL is unavailable. Enable browser hardware acceleration to view this 3D experience.'}</p>
+          <p ref={fallback} className="black-hole-fallback" hidden>
+            {vi
+              ? 'Trình duyệt không hỗ trợ WebGL. Hãy bật tăng tốc phần cứng để xem trải nghiệm 3D.'
+              : 'WebGL is unavailable. Enable browser hardware acceleration to view this 3D experience.'}
+          </p>
           <div className="black-hole-caption">
             <p className="eyebrow">EVENT HORIZON / GRAVITATIONAL LENSING</p>
             <h2 id="black-hole-title">{vi ? 'Vượt qua chân trời sự kiện.' : 'Beyond the event horizon.'}</h2>
-            <p>{vi ? 'Mô phỏng shader thời gian thực với thấu kính hấp dẫn, photon ring và đĩa bồi tụ nhiễu loạn. Kéo chuột để thay đổi góc nhìn.' : 'A real-time shader study of gravitational lensing, the photon ring, and a turbulent accretion disk. Drag to shift your perspective.'}</p>
+            <p>
+              {vi
+                ? 'Mô phỏng shader thời gian thực với thấu kính hấp dẫn, photon ring và đĩa bồi tụ nhiều loạn. Kéo chuột để thay đổi góc nhìn.'
+                : 'A real-time shader study of gravitational lensing, the photon ring, and a turbulent accretion disk. Drag to shift your perspective.'}
+            </p>
             <span>{motionEnabled ? 'GLSL SHADER · TIME FLOWING' : 'MOTION OFF · STATIC SHADER'}</span>
           </div>
           <div className="black-hole-hint">{vi ? 'KÉO ĐỂ QUAN SÁT' : 'DRAG TO EXPLORE'} <span>↗</span></div>
         </div>
-        <div className="black-hole-footer"><span>THREE.JS / CUSTOM GLSL</span><span>{vi ? 'MÔ PHỎNG HÌNH ẢNH — KHÔNG PHẢI MÔ HÌNH VẬT LÝ CHÍNH XÁC' : 'VISUAL SIMULATION — NOT A PHYSICS-GRADE MODEL'}</span></div>
+        <div className="black-hole-footer">
+          <span>THREE.JS / CUSTOM GLSL</span>
+          <span>
+            {vi
+              ? 'MÔ PHỎNG HÌNH ẢNH · KHÔNG PHẢI MÔ HÌNH VẬT LÝ CHÍNH XÁC'
+              : 'VISUAL SIMULATION · NOT A PHYSICS-GRADE MODEL'}
+          </span>
+        </div>
       </div>
     </div>
   )
 }
+
 export default BlackHoleExperience
