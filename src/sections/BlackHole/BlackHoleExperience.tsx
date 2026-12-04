@@ -9,6 +9,7 @@ type Props = { onClose: () => void; motionEnabled: boolean; language: 'en' | 'vi
 function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
   const canvasHost = useRef<HTMLDivElement>(null)
   const fallback = useRef<HTMLParagraphElement>(null)
+  const viewRequest = useRef<{ yaw: number; pitch: number } | null>(null)
   const vi = language === 'vi'
 
   useEffect(() => {
@@ -60,6 +61,7 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
     const right = new THREE.Vector3()
     const up = new THREE.Vector3()
     const worldUp = new THREE.Vector3(0, 1, 0)
+    const alternateUp = new THREE.Vector3(0, 0, 1)
     const damping = 0.12
     let dragging = false
     let activePointer = -1
@@ -76,7 +78,8 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
         orbit.radius * cosPitch * Math.cos(orbit.yaw),
       )
       forward.copy(cameraPosition).negate().normalize()
-      right.crossVectors(forward, worldUp).normalize()
+      const referenceUp = Math.abs(forward.dot(worldUp)) > 0.985 ? alternateUp : worldUp
+      right.crossVectors(forward, referenceUp).normalize()
       up.crossVectors(right, forward).normalize()
       material.uniforms.uCameraPosition.value.copy(cameraPosition)
       material.uniforms.uCameraRight.value.copy(right)
@@ -99,7 +102,7 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
       const dx = (event.clientX - lastPointer.x) / Math.max(bounds.width, 1)
       const dy = (event.clientY - lastPointer.y) / Math.max(bounds.height, 1)
       target.yaw -= dx * Math.PI * 2.1
-      target.pitch = THREE.MathUtils.clamp(target.pitch + dy * Math.PI * 1.7, -Math.PI * 0.495, Math.PI * 0.495)
+      target.pitch = THREE.MathUtils.clamp(target.pitch + dy * Math.PI * 1.7, -Math.PI * 0.499, Math.PI * 0.499)
       lastPointer.set(event.clientX, event.clientY)
       needsRender = true
       event.preventDefault()
@@ -145,6 +148,12 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
     const render = (timestamp: number) => {
       const delta = previousFrame ? Math.min((timestamp - previousFrame) / 1000, 0.05) : 1 / 60
       previousFrame = timestamp
+      const requestedView = viewRequest.current
+      if (requestedView) {
+        target.yaw = requestedView.yaw
+        target.pitch = requestedView.pitch
+        viewRequest.current = null
+      }
       const ease = 1 - Math.pow(1 - damping, delta * 60)
       orbit.yaw += (target.yaw - orbit.yaw) * ease
       orbit.pitch += (target.pitch - orbit.pitch) * ease
@@ -207,6 +216,20 @@ function BlackHoleExperience({ onClose, motionEnabled, language }: Props) {
           </button>
         </div>
         <div className="black-hole-canvas" ref={canvasHost}>
+          <nav className="black-hole-view-controls" aria-label={vi ? 'G?c nh?n camera' : 'Camera viewpoints'}>
+            {[
+              { key: 'up', label: 'UP', yaw: 0, pitch: Math.PI * 0.49 },
+              { key: 'down', label: 'DOWN', yaw: 0, pitch: -Math.PI * 0.49 },
+              { key: 'front', label: 'FRONT', yaw: 0, pitch: 0 },
+              { key: 'right', label: 'RIGHT', yaw: Math.PI / 2, pitch: 0 },
+              { key: 'left', label: 'LEFT', yaw: -Math.PI / 2, pitch: 0 },
+              { key: 'behind', label: 'BEHIND', yaw: Math.PI, pitch: 0 },
+            ].map((view) => (
+              <button key={view.key} type="button" onPointerDown={(event) => event.stopPropagation()} onClick={() => { viewRequest.current = { yaw: view.yaw, pitch: view.pitch } }}>
+                {view.label}
+              </button>
+            ))}
+          </nav>
           <p ref={fallback} className="black-hole-fallback" hidden>
             {vi
               ? 'Tr?nh duy?t kh?ng h? tr? WebGL. H?y b?t t?ng t?c ph?n c?ng ?? xem tr?i nghi?m 3D.'

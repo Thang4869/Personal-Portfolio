@@ -11,8 +11,7 @@ varying vec2 vUv;
 const float EVENT_HORIZON = 0.58;
 const float DISK_INNER = 0.86;
 const float DISK_OUTER = 3.25;
-const float STEP_SIZE = 0.072;
-const int RAY_STEPS = 112;
+const int RAY_STEPS = 320;
 
 float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -125,12 +124,18 @@ void main() {
     }
     if (radius > 24.0 && dot(position, direction) > 0.0) break;
 
-    float stepSize = clamp(radius * 0.045, 0.016, 0.18);
+    float stepSize = clamp(radius * 0.028, 0.006, 0.12);
     vec3 perpendicular = position - direction * dot(position, direction);
     vec3 acceleration = -1.5 * EVENT_HORIZON * perpendicular
       / max(radius * radius * radius, 0.035);
-    vec3 nextDirection = normalize(direction + acceleration * stepSize);
-    vec3 nextPosition = position + nextDirection * stepSize;
+    vec3 halfDirection = normalize(direction + acceleration * stepSize * 0.5);
+    vec3 midpoint = position + halfDirection * (stepSize * 0.5);
+    float midpointRadius = max(length(midpoint), EVENT_HORIZON);
+    vec3 midpointPerpendicular = midpoint - halfDirection * dot(midpoint, halfDirection);
+    vec3 midpointAcceleration = -1.5 * EVENT_HORIZON * midpointPerpendicular
+      / max(midpointRadius * midpointRadius * midpointRadius, 0.035);
+    vec3 nextDirection = normalize(direction + midpointAcceleration * stepSize);
+    vec3 nextPosition = position + normalize(direction + nextDirection) * stepSize;
 
     // Intersect the curved ray segment with the disk plane at z = 0.
     float z0 = position.z;
@@ -155,13 +160,14 @@ void main() {
   vec3 background = starfield(direction);
   float lensHalo = exp(-pow((closestRadius - EVENT_HORIZON * 1.52) * 5.8, 2.0));
   vec3 photonGlow = vec3(1.0, 0.48, 0.18) * lensHalo * 0.19;
-  vec3 color = captured ? vec3(0.001, 0.001, 0.003) : background * transmittance;
-  color += accumulated;
+  // The event-horizon shadow is a true black silhouette; the bent background
+  // is sampled along the deflected ray everywhere outside the captured region.
+  vec3 color = captured ? vec3(0.0) : background * transmittance + accumulated;
   color += photonGlow * (captured ? 0.0 : 1.0);
 
   // A faint gravitationally scattered corona remains visible around the shadow.
   float corona = exp(-pow((closestRadius - EVENT_HORIZON * 1.7) * 2.8, 2.0));
-  color += vec3(0.58, 0.018, 0.3) * corona * (diskHit ? 0.42 : 0.72);
+  color += vec3(0.58, 0.018, 0.3) * corona * (diskHit ? 0.42 : 0.72) * (captured ? 0.0 : 1.0);
   // Filmic compression preserves the saturated orange and magenta channels.
   color = max(color, vec3(0.0));
   color = color / (vec3(0.72) + color);

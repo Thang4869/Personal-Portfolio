@@ -22,3 +22,8 @@
 .black-hole-canvas{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.black-hole-canvas canvas{will-change:transform}.black-hole-caption{transition:opacity .5s ease,transform .7s cubic-bezier(.2,.7,.2,1)}.black-hole-canvas:active .black-hole-caption{opacity:.82;transform:translateY(-3px)}@media(prefers-reduced-motion:reduce){.black-hole-caption{transition:none}}
 
 .black-hole-canvas canvas{touch-action:none}
+
+.black-hole-view-controls{position:absolute;z-index:3;top:18px;right:20px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:min(440px,60%)}
+.black-hole-view-controls button{min-width:54px;padding:8px 10px;border:1px solid rgba(191,213,228,.24);border-radius:2px;background:rgba(3,9,16,.72);backdrop-filter:blur(12px);color:#c9d6df;font:8px var(--font-mono);letter-spacing:.1em;cursor:pointer;transition:background .2s ease,border-color .2s ease,color .2s ease}
+.black-hole-view-controls button:hover,.black-hole-view-controls button:focus-visible{border-color:rgba(224,183,125,.72);background:rgba(30,24,22,.88);color:#f2c98e;outline:none}
+@media(max-width:640px){.black-hole-view-controls{top:12px;right:12px;left:12px;max-width:none;justify-content:center;gap:4px}.black-hole-view-controls button{min-width:48px;padding:7px 8px;font-size:7px}.black-hole-caption{bottom:66px}}
