@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+﻿import { useEffect } from 'react'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 import { gsap } from 'gsap'
@@ -11,23 +11,25 @@ export function useSmoothScroll(enabled: boolean) {
     if (!enabled || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const lenis = new Lenis({
-      duration: 1.15,
+      duration: 1.85,
+      easing: (value) => 1 - Math.pow(1 - value, 4),
       smoothWheel: true,
-      syncTouch: false,
-      wheelMultiplier: 0.9,
+      syncTouch: true,
+      touchInertiaMultiplier: 1.15,
+      wheelMultiplier: 0.82,
       anchors: false,
+      autoRaf: false,
     })
     const update = () => ScrollTrigger.update()
     const tick = (time: number) => lenis.raf(time * 1000)
     lenis.on('scroll', update)
     gsap.ticker.add(tick)
-    gsap.ticker.lagSmoothing(0)
 
     const sectionTriggers = Array.from(document.querySelectorAll<HTMLElement>('.site-shell > section[id]')).map((section) =>
       ScrollTrigger.create({
         trigger: section,
-        start: 'top 74%',
-        end: 'bottom 26%',
+        start: 'top 72%',
+        end: 'bottom 28%',
         toggleClass: { targets: section, className: 'is-scroll-active' },
       }),
     )
@@ -43,7 +45,9 @@ export function useSmoothScroll(enabled: boolean) {
       event.preventDefault()
       lenis.scrollTo(section, {
         offset: -Math.max(88, document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0),
-        duration: 1.2,
+        duration: 1.65,
+        easing: (value) => 1 - Math.pow(1 - value, 4),
+        lock: true,
         onComplete: () => {
           if (window.location.hash !== hash) history.replaceState(null, '', hash)
         },
@@ -52,14 +56,13 @@ export function useSmoothScroll(enabled: boolean) {
     const refresh = () => ScrollTrigger.refresh()
     document.addEventListener('click', onAnchorClick)
     window.addEventListener('resize', refresh)
-    ScrollTrigger.refresh()
+    requestAnimationFrame(refresh)
 
     return () => {
       document.removeEventListener('click', onAnchorClick)
       window.removeEventListener('resize', refresh)
       sectionTriggers.forEach((trigger) => trigger.kill())
       gsap.ticker.remove(tick)
-      gsap.ticker.lagSmoothing(500, 33)
       lenis.off('scroll', update)
       lenis.destroy()
     }
