@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import About from './sections/About/About'
 import Projects from './sections/Projects/Projects'
 import Skills from './sections/Skills/Skills'
@@ -10,8 +10,6 @@ import { useSmoothScroll } from './hooks/useSmoothScroll'
 import './styles/tokens.css'
 import './styles/global.css'
 import './styles/responsive.css'
-
-const BlackHoleExperience = lazy(() => import('./sections/BlackHole/BlackHoleExperience'))
 
 type Theme = 'dark' | 'light'
 type Language = 'en' | 'vi'
@@ -34,7 +32,7 @@ const copy = {
     contactEyebrow: 'LET’S BUILD SOMETHING', contactTitle: <>Have a role or project<br /><span>in mind?</span></>,
     contactText: 'I’m open to internship and Fresher Backend opportunities, technical conversations, and collaborative projects.',
     email: 'SEND AN EMAIL', github: 'GITHUB', linkedin: 'LINKEDIN', zalo: 'ZALO',
-    backToTop: 'BACK TO TOP', blackHole: 'EXPLORE THE BLACK HOLE',
+    backToTop: 'BACK TO TOP',
   },
   vi: {
     nav: ['GIỚI THIỆU', 'DỰ ÁN', 'KỸ NĂNG', 'MINH CHỨNG', 'LIÊN HỆ'],
@@ -52,7 +50,7 @@ const copy = {
     contactEyebrow: 'CÙNG TẠO NÊN GIÁ TRỊ', contactTitle: <>Bạn đang có cơ hội<br /><span>phù hợp?</span></>,
     contactText: 'Tôi sẵn sàng trao đổi về cơ hội thực tập, Fresher Backend, các vấn đề kỹ thuật và dự án cộng tác.',
     email: 'GỬI EMAIL', github: 'GITHUB', linkedin: 'LINKEDIN', zalo: 'ZALO',
-    backToTop: 'LÊN ĐẦU TRANG', blackHole: 'KHÁM PHÁ HỐ ĐEN VŨ TRỤ',
+    backToTop: 'LÊN ĐẦU TRANG',
   },
 }
 
@@ -100,11 +98,10 @@ function App() {
   const [scrollProgress, setScrollProgress] = useState(0)
   const [showQuickNav, setShowQuickNav] = useState(false)
   const [emailCopied, setEmailCopied] = useState(false)
-  const [blackHoleOpen, setBlackHoleOpen] = useState(false)
   const [projectRoute, setProjectRoute] = useState(() => window.location.hash.match(/^#\/projects\/([^/?#]+)/)?.[1] ?? null)
   const { motionEnabled, toggleMotion } = useReducedMotion()
   const t = copy[language]
-  useSmoothScroll(motionEnabled && !projectRoute && !blackHoleOpen)
+  useSmoothScroll(motionEnabled && !projectRoute)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -194,8 +191,6 @@ function App() {
     window.history.pushState(null, '', window.location.pathname + window.location.search)
     setProjectRoute(null)
   }, [])
-
-  const closeBlackHole = useCallback(() => setBlackHoleOpen(false), [])
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText('vanthang09240@gmail.com')
@@ -239,7 +234,6 @@ function App() {
             <div className="aside-orbit" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit-core"><span>BE</span></div><span className="orbit-point point-one" /><span className="orbit-point point-two" /><span className="orbit-point point-three" /></div>
             <p className="aside-caption">{t.aside}</p>
             <div className="focus-list">{t.focus.map((label, index) => <div className="focus-item" key={label}><span>{String(index + 1).padStart(2, '0')}</span><span>{label}</span><span aria-hidden="true">↗</span></div>)}</div>
-            <button className="black-hole-launch" type="button" onClick={() => setBlackHoleOpen(true)}><span aria-hidden="true">✳</span>{t.blackHole}<span aria-hidden="true">↗</span></button>
           </aside>
         </div>
         <div className="hero-bottom"><div className="location-note"><span className="location-cross">✳</span> {t.location} <span className="note-divider">/</span> {t.open}</div><a className="scroll-cue" href="#about">{t.scroll} <span aria-hidden="true">↓</span></a><span className="hero-counter">01 <span>/</span> 06</span></div>
@@ -260,7 +254,6 @@ function App() {
 
       {selectedProject && <ProjectDetail project={selectedProject} language={language} onClose={closeProject} />}
       {projectRoute && !selectedProject && <div className="project-not-found"><p className="eyebrow">404 / PROJECT NOT FOUND</p><h1>Project unavailable.</h1><button className="button-primary" type="button" onClick={closeProject}>BACK TO PORTFOLIO ↗</button></div>}
-      {blackHoleOpen && <Suspense fallback={<div className="black-hole-loading" role="status">INITIALIZING WEBGL EXPERIENCE…</div>}><BlackHoleExperience onClose={closeBlackHole} motionEnabled={motionEnabled} language={language} /></Suspense>}
 
       <nav style={{ ['--active-index']: sectionIds.indexOf(activeSection) } as import('react').CSSProperties} className={'quick-nav ' + (showQuickNav && !projectRoute ? 'is-visible' : '')} aria-label={language === 'en' ? 'Quick page navigation' : 'Điều hướng nhanh'} aria-hidden={!showQuickNav || Boolean(projectRoute)}>
         <span className="quick-nav-indicator" aria-hidden="true" />
