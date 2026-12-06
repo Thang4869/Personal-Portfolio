@@ -25,7 +25,6 @@ Project descriptions distinguish individual work from team outcomes and do not c
 - English / Vietnamese content switch
 - Persistent light / dark theme
 - User-controlled motion effects with reduced-motion support
-- On-demand Three.js / WebGL black-hole visual experiment
 - Responsive layout and keyboard-visible focus states
 - Social preview metadata and custom SVG assets
 
@@ -36,7 +35,6 @@ Project descriptions distinguish individual work from team outcomes and do not c
 - Vite
 - CSS custom properties
 - Responsive interface and browser-native APIs
-- Three.js, loaded only when the visual experiment is opened
 
 ## Getting started
 
