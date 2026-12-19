@@ -26,17 +26,9 @@ const content = {
       'Implemented security and reliability workflows including TOTP replay protection, Redis-backed token handling, BullMQ asynchronous jobs, and transactional data-processing patterns.',
       'Added unit and integration coverage, architecture checks, OpenTelemetry tracing, health checks, and automated recovery workflows.'
     ],
-    triadFrontend: [
-      'Built the companion commerce frontend with JavaScript and Vite, separating services, controllers, and renderers.',
-      'Improved asynchronous product and cart interactions, safe DOM rendering, accessible controls, and regression coverage with Vitest and Playwright.'
-    ],
     vah: [
       'Designed a full-stack digital asset management application using ASP.NET Core 9, React, Entity Framework Core, PostgreSQL, and Redis.',
       'Explored modular monolith, CQRS with MediatR, collection and tag management, role-based access, and SignalR real-time updates.'
-    ],
-    mamnon: [
-      'Contributed to the Flutter mobile application in a team-based preschool management project.',
-      'Worked on mobile workflows involving student profiles, notifications, and API-connected features.'
     ],
     tmdt: [
       'Built an individual academic e-commerce project using Node.js, Express, SQL Server, and a basic HTML/CSS/JavaScript interface.'
@@ -76,17 +68,9 @@ const content = {
       'Triển khai các luồng bảo mật và độ tin cậy gồm TOTP replay protection, quản lý token với Redis, tác vụ bất đồng bộ qua BullMQ và xử lý dữ liệu có tính nhất quán.',
       'Bổ sung unit/integration tests, architecture checks, OpenTelemetry tracing, health checks và workflow khôi phục tự động.'
     ],
-    triadFrontend: [
-      'Phát triển frontend thương mại điện tử đi kèm bằng JavaScript và Vite, phân tách services, controllers và renderers.',
-      'Cải thiện tương tác bất đồng bộ, an toàn khi render DOM, accessibility và kiểm thử hồi quy với Vitest, Playwright.'
-    ],
     vah: [
       'Thiết kế ứng dụng quản lý tài nguyên số full-stack với ASP.NET Core 9, React, Entity Framework Core, PostgreSQL và Redis.',
       'Thực hành modular monolith, CQRS với MediatR, quản lý collection/tag, phân quyền và đồng bộ thời gian thực bằng SignalR.'
-    ],
-    mamnon: [
-      'Tham gia phát triển ứng dụng Flutter Mobile trong dự án nhóm quản lý trường mầm non.',
-      'Thực hiện các workflow di động liên quan hồ sơ học sinh, thông báo và tính năng tích hợp API.'
     ],
     tmdt: [
       'Tự phát triển dự án thương mại điện tử học thuật bằng Node.js, Express, SQL Server và giao diện HTML/CSS/JavaScript cơ bản.'
@@ -149,7 +133,7 @@ function Resume() {
         <section className="resume-section">
           <h2>{t.skills}</h2>
           <dl className="resume-skills">
-            <div><dt>{t.languages}</dt><dd>TypeScript, JavaScript, C#, Dart, SQL</dd></div>
+            <div><dt>{t.languages}</dt><dd>TypeScript, JavaScript, C#, SQL</dd></div>
             <div><dt>{t.backend}</dt><dd>Node.js, Express.js, ASP.NET Core, REST APIs, Dependency Injection</dd></div>
             <div><dt>{t.data}</dt><dd>PostgreSQL, SQL Server, Redis, Prisma ORM, Entity Framework Core</dd></div>
             <div><dt>{t.engineering}</dt><dd>OOP, SOLID, Clean Code, Clean Architecture, DDD, CQRS, Authentication, API Security</dd></div>
@@ -166,22 +150,10 @@ function Resume() {
             <a className="resume-project-link" href="https://github.com/Thang4869/TriAD-Backend" target="_blank" rel="noreferrer">github.com/Thang4869/TriAD-Backend</a>
           </div>
           <div className="resume-entry">
-            <div className="resume-entry-heading"><strong>TriAD — Frontend</strong><span>{t.individual}</span></div>
-            <p className="resume-tech">JavaScript · Vite · Vitest · Playwright</p>
-            <ul>{t.triadFrontend.map((item) => <li key={item}>{item}</li>)}</ul>
-            <a className="resume-project-link" href="https://github.com/Thang4869/TriAD-12" target="_blank" rel="noreferrer">github.com/Thang4869/TriAD-12</a>
-          </div>
-          <div className="resume-entry">
             <div className="resume-entry-heading"><strong>Visual Asset Hub</strong><span>{t.individual}</span></div>
             <p className="resume-tech">C# · ASP.NET Core 9 · React · EF Core · PostgreSQL · Redis · SignalR</p>
             <ul>{t.vah.map((item) => <li key={item}>{item}</li>)}</ul>
             <a className="resume-project-link" href="https://github.com/Thang4869/Visual-Asset-Hub" target="_blank" rel="noreferrer">github.com/Thang4869/Visual-Asset-Hub</a>
-          </div>
-          <div className="resume-entry">
-            <div className="resume-entry-heading"><strong>MamNon</strong><span>{t.team}</span></div>
-            <p className="resume-tech">Flutter · Dart · REST API</p>
-            <ul>{t.mamnon.map((item) => <li key={item}>{item}</li>)}</ul>
-            <a className="resume-project-link" href="https://github.com/Thang4869/MamNon" target="_blank" rel="noreferrer">github.com/Thang4869/MamNon</a>
           </div>
           <div className="resume-entry">
             <div className="resume-entry-heading"><strong>TMDT — E-commerce</strong><span>{t.individual}</span></div>
