@@ -6,87 +6,95 @@ type Language = 'en' | 'vi'
 const content = {
   en: {
     role: 'BACKEND DEVELOPER · INTERN / FRESHER',
-    location: 'District 12, Ho Chi Minh City, Vietnam',
-    summary: 'Final-year Information Technology student at HUFLIT focused on backend engineering with Node.js and TypeScript, with additional hands-on work in C# and .NET. Builds project-based experience in API design, modular architecture, authentication, data consistency, automated testing, and observability.',
+    location: 'Ho Chi Minh City, Vietnam',
+    summaryHeading: 'PROFESSIONAL SUMMARY',
+    summary: 'Final-year Information Technology student at HUFLIT focused on backend development with TypeScript, Node.js, and C#/.NET. Builds maintainable APIs and data-driven applications, with practical experience in modular architecture, transaction consistency, authentication, automated testing, and production-oriented reliability.',
     education: 'EDUCATION',
     degree: 'Bachelor of Information Technology — in progress',
     school: 'Ho Chi Minh City University of Foreign Languages and Information Technology (HUFLIT)',
     educationNote: '2022–2026',
     skills: 'TECHNICAL SKILLS',
-    languages: 'Programming',
-    backend: 'Backend',
-    data: 'Databases',
-    engineering: 'Engineering',
-    tools: 'Tools & delivery',
+    languages: 'Languages',
+    backend: 'Backend & API',
+    data: 'Data & persistence',
+    architecture: 'Architecture & design',
+    security: 'Security & reliability',
+    quality: 'Testing & delivery',
     projects: 'SELECTED PROJECTS',
     individual: 'Individual project',
-    team: 'Team project',
     triadBackend: [
-      'Developed a modular Node.js and TypeScript API using explicit dependency-injection boundaries and separated application and infrastructure responsibilities.',
-      'Implemented security and reliability workflows including TOTP replay protection, Redis-backed token handling, BullMQ asynchronous jobs, and transactional data-processing patterns.',
-      'Added unit and integration coverage, architecture checks, OpenTelemetry tracing, health checks, and automated recovery workflows.'
+      'Designed a modular monolith with Clean Architecture and DDD boundaries: domain aggregates and value objects, application ports, infrastructure adapters, and composition-root dependency injection.',
+      'Implemented consistent checkout writes in PostgreSQL using Read Committed transactions, row-level locks, version-checked stock updates, conditional discount usage, and user-scoped idempotency keys to prevent duplicate orders or stock deductions.',
+      'Persisted domain events in a Transactional Outbox within the business transaction; built recoverable asynchronous processing with leases, retries, dead-letter handling, and version-aware CQRS read-model projections. Delivery is at-least-once, with idempotent handlers—not an exactly-once guarantee.',
+      'Developed security and background-processing flows including TOTP replay protection, Redis-backed token handling, BullMQ jobs, CSRF protection, and rate limiting.',
+      'Built automated quality gates with Vitest unit/integration/contract tests, PostgreSQL and Redis Testcontainers, architecture checks, Stryker mutation testing, and k6 checkout benchmarks; instrumented services with structured logs, Prometheus metrics, and OpenTelemetry traces.'
     ],
     vah: [
-      'Designed a full-stack digital asset management application using ASP.NET Core 9, React, Entity Framework Core, PostgreSQL, and Redis.',
-      'Explored modular monolith, CQRS with MediatR, collection and tag management, role-based access, and SignalR real-time updates.'
+      'Developed a digital asset management system with ASP.NET Core 9, React, Entity Framework Core, PostgreSQL, and Redis, organized as a modular monolith with feature-oriented modules.',
+      'Modeled assets through EF Core table-per-hierarchy inheritance; encapsulated state changes in domain methods and used value objects, domain events, and an AssetFactory to create valid asset subtypes.',
+      'Separated asset commands and queries with CQRS/MediatR; used an application-service facade, user-context abstraction, and duplicate-strategy factory to coordinate use cases.',
+      'Implemented collection and folder organization, normalized tagging, role-based sharing, ImageSharp WebP thumbnail generation, and authenticated user-scoped SignalR notifications.'
     ],
     tmdt: [
-      'Built an individual academic e-commerce project using Node.js, Express, SQL Server, and a basic HTML/CSS/JavaScript interface.'
+      'Independently built an academic e-commerce application with a Node.js/Express backend, SQL Server persistence, and a vanilla HTML/CSS/JavaScript frontend; applied foundational CRUD and client-server request flows.'
     ],
     additional: 'ADDITIONAL INFORMATION',
     workPreference: 'Work preferences',
     workModes: 'On-site · Hybrid · Remote',
     english: 'English',
     englishLevel: 'TOEIC Listening & Reading: 455',
-    approach: 'Engineering approach',
-    approachText: 'Root-cause analysis, maintainable code, OOP, SOLID, Clean Code, regression-focused testing, and evidence-based technical claims.',
-    links: 'Links',
+    approach: 'Engineering focus',
+    approachText: 'Root-cause analysis, clear separation of responsibilities, maintainable OOP design, regression testing, and explicit documentation of technical trade-offs.',
     print: 'PRINT / SAVE PDF',
     back: 'BACK TO PORTFOLIO',
     language: 'TIẾNG VIỆT',
-    footer: 'Resume content is based on public project documentation. Technologies reflect hands-on project use, not formal proficiency certifications.'
+    footer: 'Project descriptions are based on publicly inspectable source code and documentation. Technologies indicate hands-on project experience, not professional certifications.'
   },
   vi: {
     role: 'BACKEND DEVELOPER · INTERN / FRESHER',
-    location: 'Quận 12, Thành phố Hồ Chí Minh, Việt Nam',
-    summary: 'Sinh viên năm cuối ngành Công nghệ thông tin tại HUFLIT, tập trung vào Backend với Node.js và TypeScript, đồng thời có trải nghiệm thực hành với C# và .NET. Đã xây dựng kinh nghiệm qua dự án về thiết kế API, kiến trúc module, xác thực, tính nhất quán dữ liệu, kiểm thử tự động và observability.',
+    location: 'Thành phố Hồ Chí Minh, Việt Nam',
+    summaryHeading: 'TÓM TẮT CHUYÊN MÔN',
+    summary: 'Sinh viên năm cuối ngành Công nghệ thông tin tại HUFLIT, tập trung phát triển Backend với TypeScript, Node.js và C#/.NET. Có kinh nghiệm xây dựng API và ứng dụng dữ liệu theo hướng dễ bảo trì, xử lý tính nhất quán giao dịch, xác thực, kiểm thử tự động và độ tin cậy của hệ thống.',
     education: 'HỌC VẤN',
-    degree: 'Cử nhân Công nghệ thông tin',
+    degree: 'Cử nhân Công nghệ thông tin — đang theo học',
     school: 'Trường Đại học Ngoại ngữ - Tin học TP. Hồ Chí Minh (HUFLIT)',
     educationNote: '2022–2026',
     skills: 'KỸ NĂNG KỸ THUẬT',
-    languages: 'Ngôn ngữ lập trình',
-    backend: 'Backend',
-    data: 'Cơ sở dữ liệu',
-    engineering: 'Kỹ thuật phần mềm',
-    tools: 'Công cụ & triển khai',
+    languages: 'Ngôn ngữ',
+    backend: 'Backend & API',
+    data: 'Dữ liệu & lưu trữ',
+    architecture: 'Kiến trúc & thiết kế',
+    security: 'Bảo mật & độ tin cậy',
+    quality: 'Kiểm thử & triển khai',
     projects: 'DỰ ÁN TIÊU BIỂU',
     individual: 'Dự án cá nhân',
-    team: 'Dự án nhóm',
     triadBackend: [
-      'Phát triển API modular bằng Node.js và TypeScript, sử dụng Dependency Injection và phân tách trách nhiệm application/infrastructure.',
-      'Triển khai các luồng bảo mật và độ tin cậy gồm TOTP replay protection, quản lý token với Redis, tác vụ bất đồng bộ qua BullMQ và xử lý dữ liệu có tính nhất quán.',
-      'Bổ sung unit/integration tests, architecture checks, OpenTelemetry tracing, health checks và workflow khôi phục tự động.'
+      'Thiết kế kiến trúc Modular Monolith theo Clean Architecture và DDD: phân tách Domain Aggregates, Value Objects, Application Ports, Infrastructure Adapters và Dependency Injection tại Composition Root.',
+      'Đảm bảo tính nhất quán khi checkout bằng PostgreSQL Read Committed Transaction, khóa dòng dữ liệu, cập nhật tồn kho có kiểm tra version, cập nhật lượt dùng mã giảm giá có điều kiện và Idempotency Key theo người dùng để tránh tạo đơn hoặc trừ kho trùng lặp.',
+      'Ghi Domain Events vào Transactional Outbox trong cùng giao dịch nghiệp vụ; xây dựng xử lý bất đồng bộ có khả năng phục hồi bằng lease, retry, dead-letter và CQRS read model có kiểm soát thứ tự version. Cơ chế giao nhận là at-least-once, kết hợp handler idempotent, không khẳng định exactly-once.',
+      'Phát triển các luồng bảo mật và xử lý nền gồm TOTP replay protection, quản lý token với Redis, tác vụ BullMQ, CSRF protection và rate limiting.',
+      'Xây dựng quality gates tự động với Vitest (unit/integration/contract), Testcontainers cho PostgreSQL và Redis, architecture checks, Stryker mutation testing và k6 checkout benchmark; tích hợp structured logging, Prometheus metrics và OpenTelemetry tracing.'
     ],
     vah: [
-      'Thiết kế ứng dụng quản lý tài nguyên số full-stack với ASP.NET Core 9, React, Entity Framework Core, PostgreSQL và Redis.',
-      'Thực hành modular monolith, CQRS với MediatR, quản lý collection/tag, phân quyền và đồng bộ thời gian thực bằng SignalR.'
+      'Phát triển hệ thống quản lý tài nguyên số bằng ASP.NET Core 9, React, Entity Framework Core, PostgreSQL và Redis, tổ chức theo Modular Monolith với các module theo feature.',
+      'Mô hình hóa Asset bằng EF Core Table-per-Hierarchy; đóng gói thay đổi trạng thái qua domain methods, kết hợp Value Objects, Domain Events và AssetFactory để khởi tạo đúng kiểu tài nguyên.',
+      'Tách biệt Command và Query bằng CQRS/MediatR; sử dụng Application Service Facade, User Context abstraction và Duplicate Strategy Factory để điều phối use case.',
+      'Triển khai quản lý collection/folder, tagging chuẩn hóa, chia sẻ theo vai trò, tạo thumbnail WebP bằng ImageSharp và thông báo SignalR giới hạn theo từng người dùng đã xác thực.'
     ],
     tmdt: [
-      'Tự phát triển dự án thương mại điện tử học thuật bằng Node.js, Express, SQL Server và giao diện HTML/CSS/JavaScript cơ bản.'
+      'Tự phát triển ứng dụng thương mại điện tử học thuật với backend Node.js/Express, SQL Server và frontend HTML/CSS/JavaScript thuần; triển khai các luồng CRUD nền tảng và giao tiếp client-server.'
     ],
     additional: 'THÔNG TIN BỔ SUNG',
     workPreference: 'Hình thức làm việc',
     workModes: 'On-site · Hybrid · Remote',
     english: 'Tiếng Anh',
     englishLevel: 'TOEIC Listening & Reading: 455',
-    approach: 'Phương pháp kỹ thuật',
-    approachText: 'Phân tích nguyên nhân gốc, code dễ bảo trì, OOP, SOLID, Clean Code, kiểm thử hồi quy và chỉ sử dụng thông tin kỹ thuật có thể xác minh.',
-    links: 'Liên kết',
+    approach: 'Trọng tâm kỹ thuật',
+    approachText: 'Phân tích nguyên nhân gốc, phân tách trách nhiệm rõ ràng, thiết kế OOP dễ bảo trì, kiểm thử hồi quy và ghi nhận minh bạch các đánh đổi kỹ thuật.',
     print: 'IN / LƯU PDF',
     back: 'QUAY LẠI PORTFOLIO',
     language: 'ENGLISH',
-    footer: 'Nội dung CV dựa trên tài liệu dự án công khai. Công nghệ phản ánh trải nghiệm thực hành, không phải chứng chỉ đánh giá trình độ.'
+    footer: 'Mô tả dự án dựa trên mã nguồn và tài liệu có thể kiểm tra công khai. Công nghệ phản ánh kinh nghiệm thực hành trong dự án, không phải chứng chỉ nghề nghiệp.'
   }
 }
 
@@ -118,7 +126,7 @@ function Resume() {
         </header>
 
         <section className="resume-section">
-          <h2>{t.summary === content.en.summary ? 'PROFESSIONAL SUMMARY' : 'TÓM TẮT CHUYÊN MÔN'}</h2>
+          <h2>{t.summaryHeading}</h2>
           <p>{t.summary}</p>
         </section>
 
@@ -136,8 +144,9 @@ function Resume() {
             <div><dt>{t.languages}</dt><dd>TypeScript, JavaScript, C#, SQL</dd></div>
             <div><dt>{t.backend}</dt><dd>Node.js, Express.js, ASP.NET Core, REST APIs, Dependency Injection</dd></div>
             <div><dt>{t.data}</dt><dd>PostgreSQL, SQL Server, Redis, Prisma ORM, Entity Framework Core</dd></div>
-            <div><dt>{t.engineering}</dt><dd>OOP, SOLID, Clean Code, Clean Architecture, DDD, CQRS, Authentication, API Security</dd></div>
-            <div><dt>{t.tools}</dt><dd>Git, GitHub Actions, Docker, Vitest, Jest, Playwright, OpenTelemetry, Grafana</dd></div>
+            <div><dt>{t.architecture}</dt><dd>OOP, SOLID, Clean Architecture, DDD, Modular Monolith, CQRS, Domain Events, Transactional Outbox</dd></div>
+            <div><dt>{t.security}</dt><dd>JWT, TOTP, RBAC, CSRF, Rate Limiting, Idempotency, Optimistic Concurrency</dd></div>
+            <div><dt>{t.quality}</dt><dd>Vitest, Testcontainers, Stryker, k6, Git, GitHub Actions, Docker, OpenTelemetry, Prometheus</dd></div>
           </dl>
         </section>
 
@@ -145,13 +154,13 @@ function Resume() {
           <h2>{t.projects}</h2>
           <div className="resume-entry">
             <div className="resume-entry-heading"><strong>TriAD — Backend</strong><span>{t.individual}</span></div>
-            <p className="resume-tech">Node.js · TypeScript · PostgreSQL · Prisma · Redis · BullMQ · OpenTelemetry</p>
+            <p className="resume-tech">Node.js · TypeScript · PostgreSQL · Prisma · Redis · BullMQ · Vitest · OpenTelemetry</p>
             <ul>{t.triadBackend.map((item) => <li key={item}>{item}</li>)}</ul>
             <a className="resume-project-link" href="https://github.com/Thang4869/TriAD-Backend" target="_blank" rel="noreferrer">github.com/Thang4869/TriAD-Backend</a>
           </div>
           <div className="resume-entry">
             <div className="resume-entry-heading"><strong>Visual Asset Hub</strong><span>{t.individual}</span></div>
-            <p className="resume-tech">C# · ASP.NET Core 9 · React · EF Core · PostgreSQL · Redis · SignalR</p>
+            <p className="resume-tech">C# · ASP.NET Core 9 · React · EF Core · PostgreSQL · Redis · MediatR · SignalR · ImageSharp</p>
             <ul>{t.vah.map((item) => <li key={item}>{item}</li>)}</ul>
             <a className="resume-project-link" href="https://github.com/Thang4869/Visual-Asset-Hub" target="_blank" rel="noreferrer">github.com/Thang4869/Visual-Asset-Hub</a>
           </div>
