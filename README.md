@@ -20,6 +20,12 @@ A bilingual personal portfolio presenting my journey toward Backend Engineering,
 
 Project descriptions distinguish individual work from team outcomes and do not claim that early academic projects are production-ready.
 
+## Online resume
+
+- Dedicated Harvard-style, ATS-conscious resume at `#/resume`.
+- English and Vietnamese content, with a print-friendly layout that can be saved as PDF from the browser.
+- Project contributions are distinguished between individual and team work; no unverified GPA, dates, certifications, or performance metrics are invented.
+
 ## Experience features
 
 - English / Vietnamese content switch
@@ -57,4 +63,4 @@ npm run build
 - LinkedIn: https://www.linkedin.com/in/wint2109/
 - Zalo: https://zalo.me/0923039937
 
-A CV download will be published after the final document is prepared and verified. A canonical URL and sitemap should be added after the production domain is selected.
+Open the online resume from the portfolio navigation (`#/resume`) and use **Print / Save PDF** to export the current language. A canonical URL and sitemap should be added after the production domain is selected.
