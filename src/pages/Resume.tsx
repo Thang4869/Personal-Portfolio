@@ -6,12 +6,12 @@ type Language = 'en' | 'vi'
 const content = {
   en: {
     role: 'BACKEND DEVELOPER · INTERN / FRESHER',
-    location: 'Ho Chi Minh City, Vietnam',
+    location: 'District 12, Ho Chi Minh City, Vietnam',
     summary: 'Final-year Information Technology student at HUFLIT focused on backend engineering with Node.js and TypeScript, with additional hands-on work in C# and .NET. Builds project-based experience in API design, modular architecture, authentication, data consistency, automated testing, and observability.',
     education: 'EDUCATION',
     degree: 'Bachelor of Information Technology — in progress',
     school: 'Ho Chi Minh City University of Foreign Languages and Information Technology (HUFLIT)',
-    educationNote: 'Fourth-year student',
+    educationNote: '2022–2026',
     skills: 'TECHNICAL SKILLS',
     languages: 'Programming',
     backend: 'Backend',
@@ -42,6 +42,10 @@ const content = {
       'Built an individual academic e-commerce project using Node.js, Express, SQL Server, and a basic HTML/CSS/JavaScript interface.'
     ],
     additional: 'ADDITIONAL INFORMATION',
+    workPreference: 'Work preferences',
+    workModes: 'On-site · Hybrid · Remote',
+    english: 'English',
+    englishLevel: 'TOEIC Listening & Reading: 455',
     approach: 'Engineering approach',
     approachText: 'Root-cause analysis, maintainable code, OOP, SOLID, Clean Code, regression-focused testing, and evidence-based technical claims.',
     links: 'Links',
@@ -52,12 +56,12 @@ const content = {
   },
   vi: {
     role: 'BACKEND DEVELOPER · INTERN / FRESHER',
-    location: 'Thành phố Hồ Chí Minh, Việt Nam',
+    location: 'Quận 12, Thành phố Hồ Chí Minh, Việt Nam',
     summary: 'Sinh viên năm cuối ngành Công nghệ thông tin tại HUFLIT, tập trung vào Backend với Node.js và TypeScript, đồng thời có trải nghiệm thực hành với C# và .NET. Đã xây dựng kinh nghiệm qua dự án về thiết kế API, kiến trúc module, xác thực, tính nhất quán dữ liệu, kiểm thử tự động và observability.',
     education: 'HỌC VẤN',
-    degree: 'Cử nhân Công nghệ thông tin — đang theo học',
+    degree: 'Cử nhân Công nghệ thông tin',
     school: 'Trường Đại học Ngoại ngữ - Tin học TP. Hồ Chí Minh (HUFLIT)',
-    educationNote: 'Sinh viên năm 4',
+    educationNote: '2022–2026',
     skills: 'KỸ NĂNG KỸ THUẬT',
     languages: 'Ngôn ngữ lập trình',
     backend: 'Backend',
@@ -88,6 +92,10 @@ const content = {
       'Tự phát triển dự án thương mại điện tử học thuật bằng Node.js, Express, SQL Server và giao diện HTML/CSS/JavaScript cơ bản.'
     ],
     additional: 'THÔNG TIN BỔ SUNG',
+    workPreference: 'Hình thức làm việc',
+    workModes: 'On-site · Hybrid · Remote',
+    english: 'Tiếng Anh',
+    englishLevel: 'TOEIC Listening & Reading: 455',
     approach: 'Phương pháp kỹ thuật',
     approachText: 'Phân tích nguyên nhân gốc, code dễ bảo trì, OOP, SOLID, Clean Code, kiểm thử hồi quy và chỉ sử dụng thông tin kỹ thuật có thể xác minh.',
     links: 'Liên kết',
@@ -118,6 +126,7 @@ function Resume() {
           <p className="resume-role">{t.role}</p>
           <div className="resume-contact">
             <span>{t.location}</span>
+            <a href="tel:+84924039937">0924039937</a>
             <a href="mailto:vanthang09240@gmail.com">vanthang09240@gmail.com</a>
             <a href="https://github.com/Thang4869" target="_blank" rel="noreferrer">github.com/Thang4869</a>
             <a href="https://www.linkedin.com/in/wint2109/" target="_blank" rel="noreferrer">linkedin.com/in/wint2109</a>
@@ -185,6 +194,8 @@ function Resume() {
         <section className="resume-section">
           <h2>{t.additional}</h2>
           <p><strong>{t.approach}: </strong>{t.approachText}</p>
+          <p><strong>{t.workPreference}: </strong>{t.workModes}</p>
+          <p><strong>{t.english}: </strong>{t.englishLevel}</p>
         </section>
         <p className="resume-footnote">{t.footer}</p>
       </article>
