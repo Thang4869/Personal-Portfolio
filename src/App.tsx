@@ -4,6 +4,7 @@ import Projects from './sections/Projects/Projects'
 import Skills from './sections/Skills/Skills'
 import Credentials from './sections/Credentials/Credentials'
 import ProjectDetail from './pages/ProjectDetail'
+import Resume from './pages/Resume'
 import { projects } from './data/projects'
 import { useReducedMotion } from './hooks/useReducedMotion'
 import { useSmoothScroll } from './hooks/useSmoothScroll'
@@ -99,9 +100,10 @@ function App() {
   const [showQuickNav, setShowQuickNav] = useState(false)
   const [emailCopied, setEmailCopied] = useState(false)
   const [projectRoute, setProjectRoute] = useState(() => window.location.hash.match(/^#\/projects\/([^/?#]+)/)?.[1] ?? null)
+  const [resumeRoute, setResumeRoute] = useState(() => window.location.hash === '#/resume')
   const { motionEnabled, toggleMotion } = useReducedMotion()
   const t = copy[language]
-  useSmoothScroll(motionEnabled && !projectRoute)
+  useSmoothScroll(motionEnabled && !projectRoute && !resumeRoute)
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -116,6 +118,7 @@ function App() {
     const syncRoute = () => {
       const match = window.location.hash.match(/^#\/projects\/([^/?#]+)/)
       setProjectRoute(match?.[1] ?? null)
+      setResumeRoute(window.location.hash === '#/resume')
     }
     window.addEventListener('hashchange', syncRoute)
     window.addEventListener('popstate', syncRoute)
@@ -126,13 +129,13 @@ function App() {
   }, [])
 
   useEffect(() => {
-    if (projectRoute) return
+    if (projectRoute || resumeRoute) return
     const target = window.location.hash.slice(1)
     if (target && !target.startsWith('/projects/')) requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ behavior: motionEnabled ? 'smooth' : 'auto' }))
-  }, [projectRoute, motionEnabled])
+  }, [projectRoute, resumeRoute, motionEnabled])
 
   useEffect(() => {
-    if (projectRoute) return
+    if (projectRoute || resumeRoute) return
     const targets = document.querySelectorAll<HTMLElement>('[data-reveal]')
     if (!motionEnabled || window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
       targets.forEach((target) => target.classList.add('is-visible'))
@@ -149,14 +152,14 @@ function App() {
     }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' })
     targets.forEach((target) => observer.observe(target))
     return () => observer.disconnect()
-  }, [motionEnabled, language, projectRoute])
+  }, [motionEnabled, language, projectRoute, resumeRoute])
 
   useEffect(() => {
     const updateScrollState = () => {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight
       setScrollProgress(scrollable > 0 ? Math.min(100, Math.max(0, (window.scrollY / scrollable) * 100)) : 0)
-      setShowQuickNav(!projectRoute && window.scrollY > 320)
-      if (!projectRoute) {
+      setShowQuickNav(!projectRoute && !resumeRoute && window.scrollY > 320)
+      if (!projectRoute && !resumeRoute) {
         const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 94
         const activationLine = headerHeight + window.innerHeight * 0.28
         let current: SectionId = 'home'
@@ -181,7 +184,7 @@ function App() {
       window.removeEventListener('scroll', scheduleUpdate)
       window.removeEventListener('resize', scheduleUpdate)
     }
-  }, [projectRoute])
+  }, [projectRoute, resumeRoute])
 
   const openProject = useCallback((id: string) => {
     window.history.pushState(null, '', '#/projects/' + id)
@@ -202,6 +205,8 @@ function App() {
   }
   const selectedProject = projects.find((project) => project.id === projectRoute)
 
+  if (resumeRoute) return <Resume />
+
   return (
     <main className="site-shell">
       <div className="reading-progress" aria-hidden="true"><span style={{ transform: 'scaleX(' + scrollProgress / 100 + ')' }} /></div>
@@ -215,6 +220,7 @@ function App() {
         </nav>
         <div className="header-controls">
           <button className="utility-toggle" type="button" onClick={() => setLanguage((current) => current === 'en' ? 'vi' : 'en')} aria-label={language === 'en' ? 'Chuyển sang tiếng Việt' : 'Switch to English'}>{t.language}</button>
+          <a className="utility-toggle resume-nav-link" href="#/resume">RESUME ↗</a>
           <button className="utility-toggle motion-toggle" type="button" onClick={toggleMotion} aria-pressed={motionEnabled}>{motionEnabled ? t.motion[0] : t.motion[1]}</button>
           <button className="theme-toggle" type="button" onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')} aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}><span className="theme-toggle-icon" aria-hidden="true">{theme === 'dark' ? '☼' : '☾'}</span><span>{theme === 'dark' ? t.theme[0] : t.theme[1]}</span></button>
         </div>
