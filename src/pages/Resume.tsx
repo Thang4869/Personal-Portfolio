@@ -36,7 +36,7 @@ const content = {
       'Implemented collection and folder organization, normalized tagging, role-based sharing, ImageSharp WebP thumbnail generation, and authenticated user-scoped SignalR notifications.'
     ],
     tmdt: [
-      'Independently built an academic e-commerce application with a Node.js/Express backend, SQL Server persistence, and a vanilla HTML/CSS/JavaScript frontend; applied foundational CRUD and client-server request flows.'
+      'Independently built an academic e-commerce application with a Node.js/Express backend, SQL Server persistence, and a vanilla HTML/CSS/JavaScript frontend.'
     ],
     additional: 'ADDITIONAL INFORMATION',
     workPreference: 'Work preferences',
@@ -82,7 +82,7 @@ const content = {
       'Triển khai quản lý collection/folder, tagging chuẩn hóa, chia sẻ theo vai trò, tạo thumbnail WebP bằng ImageSharp và thông báo SignalR giới hạn theo từng người dùng đã xác thực.'
     ],
     tmdt: [
-      'Tự phát triển ứng dụng thương mại điện tử học thuật với backend Node.js/Express, SQL Server và frontend HTML/CSS/JavaScript thuần; triển khai các luồng CRUD nền tảng và giao tiếp client-server.'
+      'Tự phát triển ứng dụng thương mại điện tử học thuật với backend Node.js/Express, SQL Server và frontend HTML/CSS/JavaScript thuần.'
     ],
     additional: 'THÔNG TIN BỔ SUNG',
     workPreference: 'Hình thức làm việc',
