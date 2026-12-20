@@ -64,3 +64,20 @@ npm run build
 - Zalo: https://zalo.me/0923039937
 
 Open the online resume from the portfolio navigation (`#/resume`) and use **Print / Save PDF** to export the current language. A canonical URL and sitemap should be added after the production domain is selected.
+
+## Website analytics
+
+Vercel Web Analytics is enabled for the linked Vercel project. It reports aggregated visitors, page views, referrers, locations, device types, operating systems, and browsers in the Vercel dashboard.
+
+### Exclude your own visits
+
+Open the production website once per browser/device with the following query parameter:
+
+- `?analytics=off` — stop sending analytics events from that browser.
+- `?analytics=on` — resume sending analytics events from that browser.
+
+The preference is stored locally in that browser and the query parameter is removed from the address bar after it is applied. For example:
+
+`https://personal-portfolio-rho-orpin.vercel.app/?analytics=off`
+
+This setting is browser-specific. Repeat it on each browser or device you use. Clearing that browser's site data also clears the preference. If browser storage is unavailable, the application continues to work and analytics remains enabled.
