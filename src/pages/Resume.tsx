@@ -8,7 +8,7 @@ const content = {
     role: 'BACKEND DEVELOPER · INTERN / FRESHER',
     location: 'Ho Chi Minh City, Vietnam',
     summaryHeading: 'PROFESSIONAL SUMMARY',
-    summary: 'Final-year Information Technology student at HUFLIT focused on backend development with TypeScript, Node.js, and C#/.NET. Builds maintainable APIs and data-driven applications, with practical experience in modular architecture, transaction consistency, authentication, automated testing, and production-oriented reliability.',
+    summary: 'Final-year IT student at HUFLIT specializing in backend development with TypeScript, Node.js, and C#/.NET. Experienced in API development, modular architecture, authentication, transaction consistency, and automated testing.',
     education: 'EDUCATION',
     degree: 'Bachelor of Information Technology — in progress',
     school: 'Ho Chi Minh City University of Foreign Languages and Information Technology (HUFLIT)',
@@ -17,26 +17,26 @@ const content = {
     languages: 'Languages',
     backend: 'Backend & API',
     data: 'Data & persistence',
-    architecture: 'Architecture & design',
+    architecture: 'Architecture',
     security: 'Security & reliability',
     quality: 'Testing & delivery',
     projects: 'SELECTED PROJECTS',
     individual: 'Individual project',
     triadBackend: [
-      'Designed a modular monolith with Clean Architecture and DDD boundaries: domain aggregates and value objects, application ports, infrastructure adapters, and composition-root dependency injection.',
-      'Implemented consistent checkout writes in PostgreSQL using Read Committed transactions, row-level locks, version-checked stock updates, conditional discount usage, and user-scoped idempotency keys to prevent duplicate orders or stock deductions.',
-      'Persisted domain events in a Transactional Outbox within the business transaction; built recoverable asynchronous processing with leases, retries, dead-letter handling, and version-aware CQRS read-model projections. Delivery is at-least-once, with idempotent handlers—not an exactly-once guarantee.',
-      'Developed security and background-processing flows including TOTP replay protection, Redis-backed token handling, BullMQ jobs, CSRF protection, and rate limiting.',
-      'Built automated quality gates with Vitest unit/integration/contract tests, PostgreSQL and Redis Testcontainers, architecture checks, Stryker mutation testing, and k6 checkout benchmarks; instrumented services with structured logs, Prometheus metrics, and OpenTelemetry traces.'
+      'Designed a Clean Architecture/DDD modular monolith with domain aggregates, value objects, application ports, infrastructure adapters, and composition-root dependency injection.',
+      'Implemented consistent PostgreSQL checkout writes using Read Committed transactions, row locks, version-checked stock updates, conditional discount usage, and user-scoped idempotency keys to prevent duplicate orders and stock deductions.',
+      'Persisted domain events in a Transactional Outbox; built recoverable async processing with leases, retries, dead-letter handling, and version-aware CQRS projections. Delivery is at-least-once with idempotent handlers.',
+      'Implemented TOTP replay protection, Redis-backed token handling, BullMQ jobs, CSRF protection, and rate limiting.',
+      'Built quality gates with Vitest unit/integration/contract tests, PostgreSQL and Redis Testcontainers, architecture checks, Stryker mutation testing, and k6 benchmarks; added structured logs, Prometheus metrics, and OpenTelemetry traces.'
     ],
     vah: [
-      'Developed a digital asset management system with ASP.NET Core 9, React, Entity Framework Core, PostgreSQL, and Redis, organized as a modular monolith with feature-oriented modules.',
+      'Developed a digital asset management system as a feature-oriented modular monolith.',
       'Modeled assets through EF Core table-per-hierarchy inheritance; encapsulated state changes in domain methods and used value objects, domain events, and an AssetFactory to create valid asset subtypes.',
       'Separated asset commands and queries with CQRS/MediatR; used an application-service facade, user-context abstraction, and duplicate-strategy factory to coordinate use cases.',
       'Implemented collection and folder organization, normalized tagging, role-based sharing, ImageSharp WebP thumbnail generation, and authenticated user-scoped SignalR notifications.'
     ],
     tmdt: [
-      'Independently built an academic e-commerce application with a Node.js/Express backend, SQL Server persistence, and a vanilla HTML/CSS/JavaScript frontend.'
+      'Built an academic e-commerce application with Node.js/Express, SQL Server, and vanilla HTML/CSS/JavaScript.'
     ],
     additional: 'ADDITIONAL INFORMATION',
     workPreference: 'Work preferences',
@@ -48,13 +48,13 @@ const content = {
     print: 'PRINT / SAVE PDF',
     back: 'BACK TO PORTFOLIO',
     language: 'TIẾNG VIỆT',
-    footer: 'Project descriptions are based on publicly inspectable source code and documentation. Technologies indicate hands-on project experience, not professional certifications.'
+    footer: 'Project experience is based on publicly inspectable source code and documentation.'
   },
   vi: {
     role: 'BACKEND DEVELOPER · INTERN / FRESHER',
     location: 'Thành phố Hồ Chí Minh, Việt Nam',
     summaryHeading: 'TÓM TẮT CHUYÊN MÔN',
-    summary: 'Sinh viên năm cuối ngành Công nghệ thông tin tại HUFLIT, tập trung phát triển Backend với TypeScript, Node.js và C#/.NET. Có kinh nghiệm xây dựng API và ứng dụng dữ liệu theo hướng dễ bảo trì, xử lý tính nhất quán giao dịch, xác thực, kiểm thử tự động và độ tin cậy của hệ thống.',
+    summary: 'Sinh viên năm cuối CNTT tại HUFLIT, tập trung phát triển Backend với TypeScript, Node.js và C#/.NET. Có kinh nghiệm xây dựng API, kiến trúc module, xác thực, đảm bảo nhất quán giao dịch và kiểm thử tự động.',
     education: 'HỌC VẤN',
     degree: 'Cử nhân Công nghệ thông tin — đang theo học',
     school: 'Trường Đại học Ngoại ngữ - Tin học TP. Hồ Chí Minh (HUFLIT)',
@@ -63,7 +63,7 @@ const content = {
     languages: 'Ngôn ngữ',
     backend: 'Backend & API',
     data: 'Dữ liệu & lưu trữ',
-    architecture: 'Kiến trúc & thiết kế',
+    architecture: 'Kiến trúc',
     security: 'Bảo mật & độ tin cậy',
     quality: 'Kiểm thử & triển khai',
     projects: 'DỰ ÁN TIÊU BIỂU',
@@ -82,7 +82,7 @@ const content = {
       'Triển khai quản lý collection/folder, tagging chuẩn hóa, chia sẻ theo vai trò, tạo thumbnail WebP bằng ImageSharp và thông báo SignalR giới hạn theo từng người dùng đã xác thực.'
     ],
     tmdt: [
-      'Tự phát triển ứng dụng thương mại điện tử học thuật với backend Node.js/Express, SQL Server và frontend HTML/CSS/JavaScript thuần.'
+      'Phát triển ứng dụng thương mại điện tử học thuật với Node.js/Express, SQL Server và HTML/CSS/JavaScript thuần.'
     ],
     additional: 'THÔNG TIN BỔ SUNG',
     workPreference: 'Hình thức làm việc',
@@ -94,7 +94,7 @@ const content = {
     print: 'IN / LƯU PDF',
     back: 'QUAY LẠI PORTFOLIO',
     language: 'ENGLISH',
-    footer: 'Mô tả dự án dựa trên mã nguồn và tài liệu có thể kiểm tra công khai. Công nghệ phản ánh kinh nghiệm thực hành trong dự án, không phải chứng chỉ nghề nghiệp.'
+    footer: 'Kinh nghiệm dự án dựa trên mã nguồn và tài liệu công khai.'
   }
 }
 

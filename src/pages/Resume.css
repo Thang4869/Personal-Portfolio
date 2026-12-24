@@ -1,4 +1,4 @@
-@page{size:A4;margin:10mm}
+@page{size:A4;margin:14mm}
 .resume-page{min-height:100vh;padding:24px;background:#eceee8;color:#171b17;font-family:Arial,Helvetica,sans-serif}
 .resume-toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;max-width:900px;margin:0 auto 20px}
 .resume-toolbar a,.resume-toolbar button{border:1px solid #c7cdc3;background:#fff;color:#263126;padding:10px 13px;text-decoration:none;font:600 11px Arial,sans-serif;letter-spacing:.04em;cursor:pointer}
@@ -31,21 +31,21 @@
   .resume-toolbar{display:none!important}
   .resume-sheet{width:100%;max-width:none;margin:0;padding:0;box-shadow:none;font-size:9.2pt;line-height:1.27}
   .resume-header h1{font-size:20pt}
-  .resume-header{padding-bottom:9pt}
+  .resume-header{padding-bottom:7pt}
   .resume-role{font-size:8.5pt;margin:5pt 0 7pt}
   .resume-contact{font-size:7.8pt;gap:3pt 9pt}
-  .resume-section{margin-top:9pt}
+  .resume-section{margin-top:7pt}
   .resume-section h2{font-size:9.2pt;margin-bottom:4pt;padding-bottom:2pt}
   .resume-section p{margin:2.5pt 0}
-  .resume-entry{margin-top:5pt}
+  .resume-entry{margin-top:4pt}
   .resume-entry-heading strong{font-size:9.5pt}
   .resume-entry-heading span,.resume-entry-heading em{font-size:8.2pt}
   .resume-tech{font-size:8.1pt;margin:2pt 0}
   .resume-entry ul{margin:2pt 0 1pt;padding-left:15pt}
   .resume-entry li{margin:1.2pt 0;padding-left:0}
   .resume-skills{gap:2pt}
-  .resume-skills div{grid-template-columns:125px 1fr;gap:8pt}
-  .resume-footnote{margin-top:9pt;padding-top:4pt;font-size:7.5pt}
+  .resume-skills div{grid-template-columns:110px 1fr;gap:8pt}
+  .resume-footnote{margin-top:7pt;padding-top:3pt;font-size:7.5pt}
   a{color:#111!important;text-decoration:none!important}
   .resume-project-link{font-size:7.8pt}
 }
